@@ -13,6 +13,11 @@ remains unverified.
 The [Lean 4 proof](lean_proof/README.md) covers the finite-state refinement
 algorithm and lists the assumptions on TLC. Run
 `taskset -c 0-7 ./tlc/lean_proof/check.sh` from the repository root.
+
+The [randomized history tests](../tlc_refinement_random_test.go) check both
+directions of refinement and compare a deliberately broken refinement's
+trace with a reachable history. The README explains seed selection and replay.
+
 For `UNCHANGED`, bind all private slots before evaluating any subscript
 component. Keep those slots free when generating `Next` successors.
 

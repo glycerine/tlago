@@ -24,7 +24,13 @@ func refinementCLI(t *testing.T, dir string, want int, args ...string) string {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), 6*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0], append([]string{"-test.run=^TestRefinementCLIProcess$", "--"}, args...)...)
+	// The child runs in the generated model's directory. A test binary
+	// invoked by relative path must still be locatable from there.
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.CommandContext(ctx, exe, append([]string{"-test.run=^TestRefinementCLIProcess$", "--"}, args...)...)
 	cmd.Env = append(os.Environ(), "TLAGO_REFINEMENT_TEST=1")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()

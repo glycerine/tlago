@@ -152,6 +152,21 @@ python3 scripts/test-fast.py --package . --run '^TestRefinement'
 make vet
 ```
 
+[TestRefinementRandomHistory](tlc_refinement_random_test.go) generates eight
+finite walks per run. For each walk it checks both directions of refinement.
+Ordinary TLC checks the projection of the history-augmented walk. With
+`-refinement`, TLC checks that every original behavior admits the hidden
+history. A third run forbids one reachable history and checks the reported
+counterexample, including the extra step needed by a delayed recorder.
+
+The default seeds are 0 through 7. Set `TLAGO_EE_SEED` to the first seed of
+another batch. Use `-v` to print the generated TLA+ modules for a single seed.
+
+```sh
+TLAGO_EE_SEED=128 python3 scripts/test-fast.py --package . --run '^TestRefinementRandomHistory$'
+TLAGO_EE_SEED=131 taskset -c 0-7 go test . -count=1 -v -run '^TestRefinementRandomHistory$/^seed_131$'
+```
+
 `make dist` uses Python 3 to package the binary, examples, and
 [third-party notices](THIRD_PARTY_NOTICES.md) in `dist/`.
 

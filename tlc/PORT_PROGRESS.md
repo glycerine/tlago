@@ -36,6 +36,18 @@ passed 17,892 tests and skipped 15 in 43.189 seconds. The focused
 `TestRefinementConcurrentEdges` race check and
 `go vet -stdmethods=false ./...` passed. All checks used CPUs 0–7.
 
+Added `TestRefinementRandomHistory` to generate cyclic walks with bounded
+history sequences, optional visited sets and immediate or delayed recording.
+Seeds 0 through 135 passed in batches of eight. Each seed ran ordinary TLC
+on the projection, `-refinement` on the hidden history, and a negative case
+that forbids a reachable history and checks the exact counterexample.
+All 408 runs gave the expected verdict. The test helper now resolves its
+executable before launching children in temporary model directories.
+
+The guarded `^TestRefinement` selection passed 45 root tests in 8.228
+seconds and three `tlc` tests in 0.020 seconds. The single-seed replay
+command and `go vet -stdmethods=false ./...` passed on CPUs 0–7.
+
 2026-10-08 SANY audit goal achieved; full normal workspace green:
 Full ./... run 53216 is terminal with status 0 and no failure events. Root
 passes in 1,552.199 seconds, TLC in 771.039 seconds, dedicated SANY in 2.419
