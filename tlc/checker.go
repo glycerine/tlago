@@ -1044,6 +1044,11 @@ func (mc *ModelChecker) ModelCheckImpl() (result int, err error) {
 				return result, nil
 			}
 		}
+		if graph, ok := mc.ownedAllStateWriter().(*refinementGraph); ok {
+			if result = graph.check(); result != NoError {
+				return result, nil
+			}
+		}
 		result = mc.ownedTool().CheckPostCondition()
 		if result == NoError {
 			ReportSuccess(mc.requireFPSet(), mc.GetStatesGenerated())

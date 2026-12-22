@@ -1,5 +1,25 @@
 # TLC Port Progress
 
+## December 22, 2026
+
+Added opt-in finite-state `\EE` safety refinement to the shared TLC runner.
+A state writer records the constrained concrete graph, including edges to
+seen states. After exploration, the checker searches sets of possible
+hidden states, closes each set under hidden-only steps, and reports the
+concrete prefix when no witness remains. The README documents the scope.
+The archive includes both examples and an index of the bundled notices.
+
+All builds and checks used CPUs 0–7. The guarded `tlc` suite reported 18,913
+passes and 5,120 skips in 43.801 seconds. The guarded root selection
+`^TestRefinement|^TestJavaActionLevelProp|^TestJavaNoFairnessButLiveProp`
+reported 48 passes in 7.353 seconds. The focused `-race` run of
+`TestRefinementConcurrentEdges` passed. `go vet -stdmethods=false ./...`
+passed. Verified the Linux amd64 archive checksum and ran the unpacked
+binary on the four-state counter, the expected invariant violation
+(exit 12), and the five-state history refinement. The deliberately broken
+abstract transition yielded a three-state counterexample and exit 13.
+The extension's native tests leave the Java test inventory unchanged.
+
 2026-10-08 SANY audit goal achieved; full normal workspace green:
 Full ./... run 53216 is terminal with status 0 and no failure events. Root
 passes in 1,552.199 seconds, TLC in 771.039 seconds, dedicated SANY in 2.419

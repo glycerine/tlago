@@ -1282,7 +1282,11 @@ func (t *Tool) ProcessUnchangedImpl(action *Action, expr SemanticNode, acts *Act
 			return s1, err
 		}
 		if !eq {
-			PrintWarning(ECTLCUnchangedVariableChanged, varName.String(), SemanticString(expr))
+			// A pre-bound concrete value filters candidate abstract actions.
+			// A mismatch here is not a conflicting assignment in the model.
+			if nss == nil || !nss.preboundConcrete || varName.privateSlot {
+				PrintWarning(ECTLCUnchangedVariableChanged, varName.String(), SemanticString(expr))
+			}
 			return s1, nil
 		}
 		return t.GetNextStatesFromActionList(action, acts, s0, s1, nss, cm)

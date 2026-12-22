@@ -68,6 +68,7 @@ type Options struct {
 	TraceActions              *string
 	Probabilistic             bool
 	SimulationSchedule        SimulationSchedule
+	Refinement                bool
 	DFIDMode                  bool
 	DFIDModeSet               bool
 	DFIDDepth                 int
@@ -436,6 +437,15 @@ func (t *TLC) Process(ctx context.Context) (*Result, error) {
 			}
 			t.prepareToolMode()
 			t.attachDebuggerIfRequested()
+		}
+		if t.Refinement {
+			restore, setupErr := t.prepareRefinement(ctx)
+			if setupErr != nil {
+				result = &Result{ErrorCode: PrintError(ECGeneral, setupErr.Error())}
+				err = setupErr
+				return
+			}
+			defer restore()
 		}
 		switch t.Mode {
 		case RunModeSimulate:

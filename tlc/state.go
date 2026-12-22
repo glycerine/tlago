@@ -434,6 +434,10 @@ func (s *TLCStateMut) Lookup(name *UniqueString) Value {
 	}
 	loc := name.VarLoc()
 	if loc >= len(s.values) {
+		// Tool.GetVar probes the concrete empty state during resolution.
+		if name.privateSlot && s == EmptyState {
+			return nil
+		}
 		panic(NewArrayIndexOutOfBoundsException(loc, len(s.values)))
 	}
 	if loc >= 0 && loc < len(s.values) && s.values[loc] != nil {

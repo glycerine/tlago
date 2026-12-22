@@ -125,6 +125,7 @@ type NextStateFunctor struct {
 	ShouldHaltFunc             func() bool
 	AddUnsatisfiedNextStateFn  func(*TLCStateMut, *Action, *TLCStateMut, SemanticNode, *Context) *TLCStateMut
 	debugWrapped               bool
+	preboundConcrete           bool // Refinement matches a fixed pair of concrete states.
 }
 
 func NewNextStateFunctor(addNextElement func(*TLCStateMut, *Action, *TLCStateMut) (any, error)) *NextStateFunctor {

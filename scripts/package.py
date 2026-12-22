@@ -40,7 +40,14 @@ def main():
                        env=env, check=True)
         for document in ("README.md", "ALPHA.md", "LICENSE", "THIRD_PARTY_NOTICES.md"):
             shutil.copy2(document, stage / document)
-        shutil.copytree("examples/counter", stage / "examples" / "counter")
+        for example, files in (
+            ("counter", ("Counter.tla", "Counter.cfg", "CounterViolation.cfg")),
+            ("refinement", ("Abstract.tla", "History.tla", "History.cfg")),
+        ):
+            destination = stage / "examples" / example
+            destination.mkdir(parents=True)
+            for filename in files:
+                shutil.copy2(root / "examples" / example / filename, destination)
         notices = stage / "licenses"
         shutil.copytree("tlc/licenses", notices)
         shutil.copy2("tlc/JZLIB_LICENSE.txt", notices / "JZLIB_LICENSE.txt")

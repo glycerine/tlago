@@ -147,6 +147,9 @@ func ParseTLCOptions(args []string) (Options, error) {
 					return opts, tlcCommandLineError("Error: You need to specify a 'num' argument when using the 'file' argument, for example: '\"num=5,file=test.txt\"'.")
 				}
 			}
+		case arg == "-refinement":
+			opts.Refinement = true
+			index++
 		case arg == "-modelcheck":
 			index++
 		case arg == "-difftrace":

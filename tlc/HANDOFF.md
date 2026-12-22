@@ -1,6 +1,14 @@
 # TLC Port Handoff
 
-Updated: October 19, 2026. Active branch: `master`.
+Updated December 22, 2026 on branch `ee`.
+
+The optional `-refinement` flag checks finite-state safety refinement with
+`\EE` during local breadth-first model checking. The [README](../README.md)
+explains the supported properties, theorem selection, and restrictions.
+The implementation and unit tests are in `refinement.go` and
+`refinement_test.go`. The root package tests the CLI and the example in
+`examples/refinement`. This is a tlago extension. Full Java TLC parity
+remains unverified.
 
 Alpha preparation: `make build`, `make test`, `make vet`, and `make dist` now
 provide the local build, guarded test, static-check, and native archive paths.

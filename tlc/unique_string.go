@@ -14,6 +14,7 @@ type UniqueString struct {
 	tok          int
 	loc          int
 	unregistered bool
+	privateSlot  bool // A non-interned variable in an extended witness state.
 }
 
 var internTable = NewInternTable(1024)
@@ -133,7 +134,7 @@ func (u *UniqueString) VarLoc() int {
 	u.require()
 	internTable.mu.Lock()
 	defer internTable.mu.Unlock()
-	if u.loc < internTable.varCount {
+	if u.loc < internTable.varCount || u.privateSlot {
 		return u.loc
 	}
 	return -1
@@ -143,7 +144,7 @@ func (u *UniqueString) DefnLoc() int {
 	u.require()
 	internTable.mu.Lock()
 	defer internTable.mu.Unlock()
-	if u.loc < internTable.varCount {
+	if u.loc < internTable.varCount || u.privateSlot {
 		return -1
 	}
 	return u.loc
