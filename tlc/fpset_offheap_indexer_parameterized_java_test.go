@@ -8,7 +8,7 @@ import (
 )
 
 // Original OffHeapIndexerParameterizedTest.roundHalfEven and data; duplicate
-// rows are retained, and all five inherited methods run for each source row.
+// rows are retained, and all five inherited methods run for each applicable row.
 func javaOffHeapIndexerRows() []struct {
 	positions int64
 	fpBits    int
@@ -40,51 +40,48 @@ func javaOffHeapIndexerRows() []struct {
 	return rows
 }
 
-// The source subclasses' getIndexer constructs a fresh instance at each call.
-// Preserve their exact assumptions rather than selecting the automatic indexer.
+// Apply the Java assumptions before registering subtests so inapplicable
+// inputs produce no skip events. Keep the original row numbers and construct
+// a fresh indexer on every call, as the source subclasses do.
 func runJavaOffHeapIndexerParameterized(t *testing.T, kind OffHeapIndexerKind) {
 	t.Helper()
 	for row, input := range javaOffHeapIndexerRows() {
+		newIndexer := NewInfinitePrecisionOffHeapIndexer
+		switch kind {
+		case OffHeapIndexerBitshifting:
+			if bits.OnesCount64(uint64(input.positions)) != 1 {
+				continue
+			}
+			newIndexer = NewBitshiftingOffHeapIndexer
+		case OffHeapIndexerMult1024:
+			if !Mult1024IndexerIsSupported(input.positions) || bits.TrailingZeros64(uint64(input.positions)) <= input.fpBits {
+				continue
+			}
+			newIndexer = NewMult1024OffHeapIndexer
+		}
 		t.Run(fmt.Sprintf("row%d/positions%d/fpBits%d", row, input.positions, input.fpBits), func(t *testing.T) {
-			getIndexer := func(t *testing.T) *OffHeapIndexer {
-				t.Helper()
-				switch kind {
-				case OffHeapIndexerBitshifting:
-					if bits.OnesCount64(uint64(input.positions)) != 1 {
-						t.Skip("source Assume: positions must have exactly one set bit")
-					}
-					return NewBitshiftingOffHeapIndexer(input.positions, input.fpBits)
-				case OffHeapIndexerMult1024:
-					if !Mult1024IndexerIsSupported(input.positions) {
-						t.Skip("source Assume: Mult1024Indexer.isSupported(positions)")
-					}
-					if bits.TrailingZeros64(uint64(input.positions)) <= input.fpBits {
-						t.Skip("source Assume: trailing zeros greater than fpBits")
-					}
-					return NewMult1024OffHeapIndexer(input.positions, input.fpBits)
-				default:
-					return NewInfinitePrecisionOffHeapIndexer(input.positions, input.fpBits)
-				}
+			getIndexer := func() *OffHeapIndexer {
+				return newIndexer(input.positions, input.fpBits)
 			}
 			t.Run("testZero", func(t *testing.T) {
-				if got := getIndexer(t).GetIdx(0); got != 0 {
+				if got := getIndexer().GetIdx(0); got != 0 {
 					t.Fatalf("index=%d, want0", got)
 				}
 			})
 			t.Run("testOne", func(t *testing.T) {
-				if got := getIndexer(t).GetIdx(1); got != 0 {
+				if got := getIndexer().GetIdx(1); got != 0 {
 					t.Fatalf("index=%d, want0", got)
 				}
 			})
 			t.Run("testLongMin", func(t *testing.T) {
 				highFP := ^uint64(0) >> uint(input.fpBits)
-				if got := getIndexer(t).GetIdx(highFP); got != input.positions-1 {
+				if got := getIndexer().GetIdx(highFP); got != input.positions-1 {
 					t.Fatalf("index=%d, want%d", got, input.positions-1)
 				}
 			})
 			t.Run("testLongMax", func(t *testing.T) {
 				highFP := uint64(math.MaxInt64) >> uint(input.fpBits)
-				if got := getIndexer(t).GetIdx(highFP); got != input.positions/2-1 {
+				if got := getIndexer().GetIdx(highFP); got != input.positions/2-1 {
 					t.Fatalf("index=%d, want%d", got, input.positions/2-1)
 				}
 			})
@@ -95,8 +92,8 @@ func runJavaOffHeapIndexerParameterized(t *testing.T, kind OffHeapIndexerKind) {
 				var l int64
 				for i := int64(0); i < n && i < upper; i++ {
 					h := i * step
-					low := getIndexer(t).GetIdx(uint64(l))
-					high := getIndexer(t).GetIdx(uint64(h))
+					low := getIndexer().GetIdx(uint64(l))
+					high := getIndexer().GetIdx(uint64(h))
 					if low > high {
 						t.Fatalf("index(%d)=%d > index(%d)=%d", l, low, h, high)
 					}
