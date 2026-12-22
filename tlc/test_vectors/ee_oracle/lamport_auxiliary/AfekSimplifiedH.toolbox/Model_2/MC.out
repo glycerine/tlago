@@ -1,0 +1,40 @@
+@!@!@STARTMSG 2262:0 @!@!@
+TLC2 Version 2.09 of 28 January 2016
+@!@!@ENDMSG 2262 @!@!@
+@!@!@STARTMSG 2187:0 @!@!@
+Running in Model-Checking mode with 2 workers.
+@!@!@ENDMSG 2187 @!@!@
+@!@!@STARTMSG 2220:0 @!@!@
+Starting SANY...
+@!@!@ENDMSG 2220 @!@!@
+Parsing file MC.tla
+Parsing file AfekSimplifiedH.tla
+Parsing file C:\lamport\git\tlaplus2\tlatools\class\tla2sany\StandardModules\TLC.tla
+Parsing file AfekSimplified.tla
+Parsing file C:\lamport\git\tlaplus2\tlatools\class\tla2sany\StandardModules\Sequences.tla
+Parsing file C:\lamport\git\tlaplus2\tlatools\class\tla2sany\StandardModules\Integers.tla
+Parsing file C:\lamport\git\tlaplus2\tlatools\class\tla2sany\StandardModules\Naturals.tla
+Parsing file NewLinearSnapshot.tla
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module AfekSimplified
+Semantic processing of module Sequences
+Semantic processing of module NewLinearSnapshot
+Semantic processing of module AfekSimplifiedH
+Semantic processing of module TLC
+Semantic processing of module MC
+@!@!@STARTMSG 2219:0 @!@!@
+SANY finished.
+@!@!@ENDMSG 2219 @!@!@
+@!@!@STARTMSG 2185:0 @!@!@
+Starting... (2016-11-23 14:16:05)
+@!@!@ENDMSG 2185 @!@!@
+@!@!@STARTMSG 2189:0 @!@!@
+Computing initial states...
+@!@!@ENDMSG 2189 @!@!@
+@!@!@STARTMSG 2190:0 @!@!@
+Finished computing initial states: 1 distinct state generated.
+@!@!@ENDMSG 2190 @!@!@
+@!@!@STARTMSG 2200:0 @!@!@
+Progress(12) at 2016-11-23 14:16:09: 74233 states generated (74,233 s/min), 30814 distinct states found (30,814 ds/min), 16915 states left on queue.
+@!@!@ENDMSG 2200 @!@!@

@@ -1,0 +1,194 @@
+@!@!@STARTMSG 2262:0 @!@!@
+TLC2 Version 2.09 of 28 January 2016
+@!@!@ENDMSG 2262 @!@!@
+@!@!@STARTMSG 2187:0 @!@!@
+Running in Model-Checking mode with 2 workers.
+@!@!@ENDMSG 2187 @!@!@
+@!@!@STARTMSG 2220:0 @!@!@
+Starting SANY...
+@!@!@ENDMSG 2220 @!@!@
+Parsing file MC.tla
+Parsing file AfekSimplifiedH.tla
+Parsing file C:\lamport\git\tlaplus2\tlatools\class\tla2sany\StandardModules\TLC.tla
+Parsing file AfekSimplified.tla
+Parsing file C:\lamport\git\tlaplus2\tlatools\class\tla2sany\StandardModules\Sequences.tla
+Parsing file C:\lamport\git\tlaplus2\tlatools\class\tla2sany\StandardModules\Integers.tla
+Parsing file C:\lamport\git\tlaplus2\tlatools\class\tla2sany\StandardModules\Naturals.tla
+Parsing file NewLinearSnapshot.tla
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module AfekSimplified
+Semantic processing of module Sequences
+Semantic processing of module NewLinearSnapshot
+Semantic processing of module AfekSimplifiedH
+Semantic processing of module TLC
+Semantic processing of module MC
+@!@!@STARTMSG 2219:0 @!@!@
+SANY finished.
+@!@!@ENDMSG 2219 @!@!@
+@!@!@STARTMSG 2185:0 @!@!@
+Starting... (2016-10-22 02:04:15)
+@!@!@ENDMSG 2185 @!@!@
+@!@!@STARTMSG 2189:0 @!@!@
+Computing initial states...
+@!@!@ENDMSG 2189 @!@!@
+@!@!@STARTMSG 2190:0 @!@!@
+Finished computing initial states: 1 distinct state generated.
+@!@!@ENDMSG 2190 @!@!@
+@!@!@STARTMSG 2200:0 @!@!@
+Progress(13) at 2016-10-22 02:04:19: 46849 states generated (46,849 s/min), 14173 distinct states found (14,173 ds/min), 5411 states left on queue.
+@!@!@ENDMSG 2200 @!@!@
+@!@!@STARTMSG 2193:0 @!@!@
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.7E-10
+  based on the actual fingerprints:  val = 2.5E-10
+@!@!@ENDMSG 2193 @!@!@
+@!@!@STARTMSG 2201:0 @!@!@
+The coverage statistics at 2016-10-22 02:04:22
+@!@!@ENDMSG 2201 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 105, col 23 to line 105, col 65 of module AfekSimplified: 86486
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 106, col 23 to line 106, col 64 of module AfekSimplified: 86486
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 107, col 35 to line 107, col 38 of module AfekSimplified: 86486
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 107, col 41 to line 107, col 46 of module AfekSimplified: 86486
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 107, col 49 to line 107, col 54 of module AfekSimplified: 86486
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 111, col 15 to line 111, col 69 of module AfekSimplified: 4468
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 112, col 27 to line 112, col 35 of module AfekSimplified: 4468
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 112, col 38 to line 112, col 42 of module AfekSimplified: 4468
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 112, col 45 to line 112, col 50 of module AfekSimplified: 4468
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 112, col 53 to line 112, col 58 of module AfekSimplified: 4468
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 116, col 16 to line 116, col 63 of module AfekSimplified: 41009
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 117, col 28 to line 117, col 31 of module AfekSimplified: 41009
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 117, col 34 to line 117, col 38 of module AfekSimplified: 41009
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 117, col 41 to line 117, col 46 of module AfekSimplified: 41009
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 117, col 49 to line 117, col 54 of module AfekSimplified: 41009
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 120, col 18 to line 120, col 65 of module AfekSimplified: 3846
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 121, col 30 to line 121, col 33 of module AfekSimplified: 3846
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 121, col 36 to line 121, col 40 of module AfekSimplified: 3846
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 121, col 43 to line 121, col 48 of module AfekSimplified: 3846
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 121, col 51 to line 121, col 56 of module AfekSimplified: 3846
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 134, col 17 to line 134, col 80 of module AfekSimplified: 27100
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 135, col 26 to line 135, col 34 of module AfekSimplified: 27100
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 135, col 37 to line 135, col 40 of module AfekSimplified: 27100
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 135, col 43 to line 135, col 47 of module AfekSimplified: 27100
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 135, col 50 to line 135, col 55 of module AfekSimplified: 27100
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 140, col 17 to line 140, col 80 of module AfekSimplified: 55088
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 141, col 26 to line 141, col 34 of module AfekSimplified: 55088
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 141, col 37 to line 141, col 40 of module AfekSimplified: 55088
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 141, col 43 to line 141, col 47 of module AfekSimplified: 55088
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 141, col 50 to line 141, col 55 of module AfekSimplified: 55088
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 147, col 29 to line 149, col 76 of module AfekSimplified: 10846
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 150, col 29 to line 150, col 50 of module AfekSimplified: 9538
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 151, col 19 to line 151, col 56 of module AfekSimplified: 20384
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 152, col 19 to line 152, col 56 of module AfekSimplified: 20384
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 153, col 31 to line 153, col 34 of module AfekSimplified: 20384
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 153, col 37 to line 153, col 41 of module AfekSimplified: 20384
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 32, col 41 to line 32, col 46 of module AfekSimplifiedH: 86486
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 35, col 16 to line 38, col 57 of module AfekSimplifiedH: 4468
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 40, col 27 to line 40, col 32 of module AfekSimplifiedH: 41009
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 43, col 19 to line 43, col 51 of module AfekSimplifiedH: 3846
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 45, col 23 to line 45, col 28 of module AfekSimplifiedH: 27100
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 47, col 23 to line 47, col 28 of module AfekSimplifiedH: 55088
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2221:0 @!@!@
+  line 50, col 20 to line 52, col 32 of module AfekSimplifiedH: 20384
+@!@!@ENDMSG 2221 @!@!@
+@!@!@STARTMSG 2202:0 @!@!@
+End of statistics.
+@!@!@ENDMSG 2202 @!@!@
+@!@!@STARTMSG 2200:0 @!@!@
+Progress(17) at 2016-10-22 02:04:22: 238382 states generated (1,954,751 s/min), 44360 distinct states found (363,755 ds/min), 0 states left on queue.
+@!@!@ENDMSG 2200 @!@!@
+@!@!@STARTMSG 2199:0 @!@!@
+238382 states generated, 44360 distinct states found, 0 states left on queue.
+@!@!@ENDMSG 2199 @!@!@
+@!@!@STARTMSG 2194:0 @!@!@
+The depth of the complete state graph search is 17.
+@!@!@ENDMSG 2194 @!@!@
+@!@!@STARTMSG 2186:0 @!@!@
+Finished in 08s at (2016-10-22 02:04:22)
+@!@!@ENDMSG 2186 @!@!@
