@@ -150,7 +150,7 @@ type refinement struct {
 	hidden     []*SymbolNode
 	init       []*Action
 	next       *Action
-	square     *OpApplNode
+	unchanged  *Action
 }
 
 func (r *refinement) compile(property *Action) error {
@@ -175,12 +175,6 @@ func (r *refinement) compile(property *Action) error {
 	}
 	if len(r.hidden) == 0 || len(r.init) == 0 || r.next == nil {
 		return fmt.Errorf("expected \\EE variables : Init /\\ [][Next]_vars")
-	}
-	components := subscriptVariables(r.tool, r.square.Args[1], r.next.Con)
-	for _, v := range r.hidden {
-		if !slices.Contains(components, v) {
-			return fmt.Errorf("hidden variable %s must be a component of the stuttering subscript", v.Name)
-		}
 	}
 	return nil
 }
@@ -217,8 +211,14 @@ func (r *refinement) decompose(n SemanticNode, c *Context) error {
 			return r.decompose(a.Args[0], c)
 		case OpcodeBox:
 			if box := refinementOp(a.Args[0], OpcodeSA); box != nil && r.next == nil {
+				components := subscriptVariables(r.tool, box.Args[1], c)
+				for _, v := range r.hidden {
+					if !slices.Contains(components, v) {
+						return fmt.Errorf("hidden variable %s must be a component of the stuttering subscript", v.Name)
+					}
+				}
 				r.next = NewUnnamedAction(box.Args[0], c)
-				r.square = box
+				r.unchanged = NewUnnamedAction(NewBuiltinOpApplNode(OpUnchanged, box.Args[1]), c)
 				return nil
 			}
 			if t.GetLevelBound(a.Args[0], c) <= TLCLevelState {
@@ -298,17 +298,24 @@ func (r *refinement) start(s *TLCStateMut, w *witnesses) error {
 
 func (r *refinement) step(from, to *TLCStateMut, w *witnesses, allowStutter bool) error {
 	a := r.next
-	pred := a.Pred
-	if allowStutter {
-		// Let TLC generate both alternatives of [Next]_vars, including
-		// UNCHANGED applied to the mapped subscript. Closure already
-		// retains its starting state, so there only Next is needed.
-		pred = r.square
-	}
 	collect := NewNextStateFunctor(func(_ *TLCStateMut, _ *Action, s *TLCStateMut) (any, error) { return nil, r.add(w, s) })
 	collect.preboundConcrete = true
-	_, err := r.tool.GetNextStatesForPredicate(a, pred, EmptyActionItemList, a.Con, from, r.extend(to), collect, DoNotRecordCostModel)
-	return err
+	_, err := r.tool.GetNextStatesForPredicate(a, a.Pred, EmptyActionItemList, a.Con, from, r.extend(to), collect, DoNotRecordCostModel)
+	if err != nil || !allowStutter {
+		return err
+	}
+
+	// compile requires every hidden variable to occur as a component of
+	// the subscript, so UNCHANGED has exactly one candidate hidden tuple.
+	// Bind it before evaluation: an earlier component can read a later
+	// variable, for example <<h = 0, h>>. Next still enumerates freely.
+	same := r.extend(to)
+	copy(same.values[len(to.values):], from.values[len(to.values):])
+	ok, err := r.tool.IsValidTransition(r.unchanged, from, same)
+	if err != nil || !ok {
+		return err
+	}
+	return r.add(w, same)
 }
 
 type refinementPrefix struct {

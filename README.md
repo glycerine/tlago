@@ -107,6 +107,11 @@ use the ordinary TLC `PROPERTY` mechanism without the flag.
   `SYMMETRY` are incompatible with this option. Without `-refinement` TLC
   skips the extra graph recording and witness search.
 
+The [Lean 4 proof](tlc/lean_proof/README.md) establishes termination,
+soundness and completeness for an executable model of this safety checker.
+It assumes complete graph recording, correct TLC evaluation and
+collision-free fingerprints on the finite domains being checked.
+
 ## Commands
 
 Direct TLC flags, `modelcheck`, and `mc` share the same runner and accept

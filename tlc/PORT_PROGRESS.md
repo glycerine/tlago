@@ -20,6 +20,22 @@ binary on the four-state counter, the expected invariant violation
 abstract transition yielded a three-state counterexample and exit 13.
 The extension's native tests leave the Java test inventory unchanged.
 
+Added the [Lean 4 proof](lean_proof/README.md) and fixed stuttering
+subscripts that read a hidden slot before its next value was assigned.
+The CLI previously rejected `<<h = 0,h>>` with an undefined identifier.
+The corrected checker copies the hidden tuple and evaluates the entire
+subscript on fully assigned states. Three CLI regression cases cover
+component order, a changing mapped value and a tuple-valued operator.
+
+The clean Lean 4.36.0 build passed, including both history example checks.
+All 13 modules passed individual `leanchecker` replay. The bulk replay
+process exited with status 139, so `check.sh` runs modules separately.
+The guarded root selection above passed 51 tests in 7.570 seconds.
+With inapplicable indexer combinations omitted, the guarded `tlc` suite
+passed 17,892 tests and skipped 15 in 43.189 seconds. The focused
+`TestRefinementConcurrentEdges` race check and
+`go vet -stdmethods=false ./...` passed. All checks used CPUs 0–7.
+
 2026-10-08 SANY audit goal achieved; full normal workspace green:
 Full ./... run 53216 is terminal with status 0 and no failure events. Root
 passes in 1,552.199 seconds, TLC in 771.039 seconds, dedicated SANY in 2.419

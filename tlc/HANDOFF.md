@@ -10,6 +10,12 @@ The implementation and unit tests are in `refinement.go` and
 `examples/refinement`. This is a tlago extension. Full Java TLC parity
 remains unverified.
 
+The [Lean 4 proof](lean_proof/README.md) covers the finite-state refinement
+algorithm and lists the assumptions on TLC. Run
+`taskset -c 0-7 ./tlc/lean_proof/check.sh` from the repository root.
+For `UNCHANGED`, bind all private slots before evaluating any subscript
+component. Keep those slots free when generating `Next` successors.
+
 Alpha preparation: `make build`, `make test`, `make vet`, and `make dist` now
 provide the local build, guarded test, static-check, and native archive paths.
 The alpha guide is `ALPHA.md`. A fresh-directory Linux amd64 bundle smoke check

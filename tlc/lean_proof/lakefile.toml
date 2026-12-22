@@ -1,0 +1,6 @@
+name = "tlc_ee"
+version = "0.1.0"
+defaultTargets = ["EE"]
+
+[[lean_lib]]
+name = "EE"
