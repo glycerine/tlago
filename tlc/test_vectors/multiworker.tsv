@@ -1,0 +1,36 @@
+case	fixture	workers	exit	events	counts	replay	args
+TestJavaGithub361	Github361	2	0	2193	2,1,0	-	-deadlock -dumpTrace json error.json Github361.tla
+TestJavaGithub866	Github866	2	0	2193	dynamic	-	-deadlock -config Github866.tla Github866.tla
+TestJavaGithub971a	Github971	2	12	2116	5,2,0	-	-deadlock -config Github971a.cfg -lncheck off Github971.tla
+TestJavaGithub971b	Github971	2	12	2116	7,3,0	-	-deadlock -config Github971b.cfg -lncheck off Github971.tla
+TestJavaGithub971c	Github971	2	12	2116	13,4,0	-	-deadlock -config Github971c.cfg -lncheck off Github971.tla
+TestJavaGithub971d	Github971	2	13	2116	5,2,0	-	-deadlock -config Github971d.cfg -lncheck final Github971.tla
+TestJavaGithub971e	Github971	2	13	2116	17,4,0	-	-deadlock -config Github971d.cfg Github971e.tla
+TestJavaContinue	Continue	3	0	2110,2110,2193	32,29,0	-	-deadlock -continue -dumpTrace json error.json Continue.tla
+TestJavaDiameter	DieHardTLA	4	0	2193	97,16,0	-	-deadlock -dumpTrace json error.json DieHardTLA.tla
+TestJavaDistributedTraceReconciliation	DistributedTrace	4	12	2110	-	-	-deadlock -dumpTrace json error.json DistributedTrace.tla
+TestJavaRandomElementT4	RandomElement	4	12	2110	-	-	-deadlock -dumpTrace json error.json RandomElement.tla
+TestJavaPrintTraceRace	PrintTraceRace	4	76	2111	-	-	-deadlock -dumpTrace json error.json MC.tla
+TestJavaRandomElementT4TTrace	RandomElement	4	12	2110	-	RandomElementT4TestTTrace	-deadlock -dumpTrace json error.json RandomElement.tla
+TestJavaPrintTraceRaceTTrace	PrintTraceRace	4	76	2111	-	PrintTraceRaceTestTTrace	-deadlock -dumpTrace json error.json MC.tla
+TestJavaTSnapShot	TSnapShot	4	76	2111	-	-	-deadlock -dumpTrace json error.json MC.tla
+TestJavaGithub648wN	Github648	10	0	2193	1332,36,0	-	-deadlock -dumpTrace json error.json Github648.tla
+TestJavaTLCGetAll	TLCGetAll	auto	0	2193	10101,101,0	-	-deadlock -config TLCGetAll.tla TLCGetAll.tla
+TestJavaLivenessGithub317	Github317	auto	255	1000	-	-	-deadlock -config Github317.tla -dumpTrace json error.json Github317.tla
+TestJavaLivenessGithub317a	Github317a	auto	255	2184	-	-	-deadlock -config Github317a.tla -dumpTrace json error.json Github317a.tla
+TestJavaCodePlexBug08EWD840FL2FromCheckpoint	CodePlexBug08	3	13	2116	2334,1566,0	-	-deadlock -gzip -recover checkpoint -dumpTrace json error.json EWD840MC2.tla
+TestJavaSafetyDumpLoadTraceJSONAutoWorkers	DieHard	auto	12	2110	-	json	DieHard.tla
+TestJavaSafetyDumpLoadTraceTLCAutoWorkers	DieHard	auto	12	2110	-	tlc	DieHard.tla
+TestJavaLivenessBidirectionalDumpLoadTraceJSONAutoWorkers	BidirectionalTransitions	auto	13	2116	13,3,0	json	-config BidirectionalTransitions1Bx.cfg BidirectionalTransitions.tla
+TestJavaLivenessBidirectionalDumpLoadTraceTLCAutoWorkers	BidirectionalTransitions	auto	13	2116	13,3,0	tlc	-config BidirectionalTransitions1Bx.cfg BidirectionalTransitions.tla
+TestJavaSafetyDieHardAliasSub2DumpLoadTraceJSONAutoWorkers	DieHardAlias	auto	12	2110	-	json	-config DieHardAliasSub2.cfg DieHardAlias.tla
+TestJavaSafetyDieHardAliasSub2DumpLoadTraceTLCAutoWorkers	DieHardAlias	auto	12	2110	-	tlc	-config DieHardAliasSub2.cfg DieHardAlias.tla
+TestJavaSafetyDieHardAliasSupDumpLoadTraceJSONAutoWorkers	DieHardAlias	auto	12	2110	-	json	-config DieHardAliasSup.cfg DieHardAlias.tla
+TestJavaSafetyDieHardAliasSupDumpLoadTraceTLCAutoWorkers	DieHardAlias	auto	12	2110	-	tlc	-config DieHardAliasSup.cfg DieHardAlias.tla
+TestJavaSafetyTESpecEqAliasDumpLoadTraceJSONAutoWorkers	TESpecTest	auto	12	2110	-	json	-config TESpecEqAliasSafetyTest.cfg TESpecTest.tla
+TestJavaSafetyTESpecEqAliasDumpLoadTraceTLCAutoWorkers	TESpecTest	auto	12	2110	-	tlc	-config TESpecEqAliasSafetyTest.cfg TESpecTest.tla
+TestJavaLivenessExample1DumpLoadTraceJSONAutoWorkers	Example1	auto	13	2116,2404	11,10,0	json	-config Example1.cfg Example1.tla
+TestJavaLivenessExample1DumpLoadTraceTLCAutoWorkers	Example1	auto	13	2116,2404	11,10,0	tlc	-config Example1.cfg Example1.tla
+TestJavaLivenessMCDumpLoadTraceJSONAutoWorkers	CodePlexBug08	auto	13	2116	18,11,0	json	-deadlock MC.tla
+TestJavaLivenessMCDumpLoadTraceTLCAutoWorkers	CodePlexBug08	auto	13	2116	18,11,0	tlc	-deadlock MC.tla
+TestJavaLivenessEWD840MC3DumpLoadTraceTLCAutoWorkers	CodePlexBug08	auto	13	2116	15986,1566,0	tlc	-deadlock EWD840MC3.tla

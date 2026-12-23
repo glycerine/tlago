@@ -69,12 +69,17 @@ def traces(command, directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--verdicts", action="store_true", help="compare the bounded BFS corpus")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--verdicts", action="store_true", help="compare single-worker BFS verdicts")
+    modes.add_argument("--multi-worker", action="store_true", help="compare multi-worker BFS verdicts")
+    parser.add_argument("--repeat", type=int, help="rounds per multi-worker case (default 3)")
     parser.add_argument("--case", action="append", default=[], help="limit verdicts to a manifest case (repeatable)")
-    parser.add_argument("--report", type=Path, help="write per-case JSON lines for --verdicts")
+    parser.add_argument("--report", type=Path, help="write per-case JSON lines for either verdict corpus")
     args = parser.parse_args()
-    if (args.case or args.report) and not args.verdicts:
-        parser.error("--case and --report require --verdicts")
+    if (args.case or args.report) and not (args.verdicts or args.multi_worker):
+        parser.error("--case and --report require --verdicts or --multi-worker")
+    if args.repeat is not None and (not args.multi_worker or args.repeat < 1):
+        parser.error("--repeat requires --multi-worker and a positive integer")
     with zipfile.ZipFile(JAR) as jar:
         manifest = jar.read("META-INF/MANIFEST.MF").decode().splitlines()
         if f"X-Git-Revision: {REVISION}" not in manifest:
@@ -84,6 +89,11 @@ def main():
         binary = Path(temp) / "tlago"
         subprocess.run(["go", "build", "-p", "8", "-o", binary, "./cmd/tlago"], cwd=ROOT, check=True)
         commands = {"Java": ["java", "-cp", JAR, "tlc2.TLC"], "Go": [binary]}
+        if args.multi_worker:
+            from tlc_multiworker import check_multiworker
+            return check_multiworker(commands, MODELS, JAR.with_name("CommunityModules.jar"),
+                                     args.case, args.report or ROOT / ".cache/tlc-multiworker.jsonl",
+                                     args.repeat or 3)
         if args.verdicts:
             from tlc_verdicts import check_verdicts
             return check_verdicts(commands, COMMON, MODELS, JAR.with_name("CommunityModules.jar"),

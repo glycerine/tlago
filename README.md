@@ -4,9 +4,9 @@
 and runs the TLC model checker. The executable includes the standard modules
 and bundled CommunityModules. Ordinary model checking runs without Java.
 
-**Model-checking verdict parity with Java TLC** was achieved on the
-[single-worker regression corpus](#java-tlc-parity). All **284 of 284**
-verdicts matched, including 194 successful searches and 90 violations.
+**Go and Java TLC agreed on 284 of 284 single-worker verdicts and
+31 of 31 multi-worker verdicts** in the [regression comparisons](#java-tlc-parity).
+Every multi-worker case matched in three rounds.
 
 tlago supports exhaustive checking, simulation, liveness, counterexample
 traces, checkpoint recovery, and distributed execution. See
@@ -47,7 +47,7 @@ worker count and seed. Compare the verdict, state counts and counterexample.
 ## Java TLC parity
 
 On December 22, 2026, two independent runs of the
-[377-case comparison](tlc/test_vectors/verdicts.tsv) produced byte-identical
+[377-case single-worker comparison](tlc/test_vectors/verdicts.tsv) produced byte-identical
 reports. The checker compares exit status, which properties failed, and
 any additional postcondition failures. This catches disagreements that
 an exit-code comparison alone would miss.
@@ -64,18 +64,26 @@ The 93 additional cases include 32 zero-state successes, one explicit early
 stop and 60 errors. State counts are a separate measurement across the same
 cases.
 
-The [verdict audit](tlc/PARITY.md#model-checking-verdicts) covers local,
-single-worker breadth-first search. Simulation, depth-first search,
-multi-worker and distributed runs, and the Go-only `\EE` extension are
-outside this comparison. Full Java TLC parity remains open. Four models
-still produce different [coverage reports](tlc/PARITY.md#reproduce-the-differences).
+The [multi-worker comparison](tlc/PARITY.md#multi-worker-verdicts) uses
+the Java tests' worker settings of 2, 3, 4, 10 and `auto` (8 here).
+All 31 verdict cases and four separate error cases matched in each round.
+The comparison allows workers to explore states in different orders.
+When two temporal properties compete to fail first, both checkers replay
+each counterexample and must agree on the property it violates.
 
-To reproduce the comparison on Linux, run this command from the repository
-root with Go, Java 21 and Python 3.9 or newer installed. It uses the bundled
-Java TLC revision `8f4bc8b` and writes `.cache/tlc-verdicts.jsonl`.
+These results cover local breadth-first search. Simulation, depth-first
+search, distributed execution and the Go-only `\EE` extension are outside
+these comparisons. Full Java TLC parity remains open. Four models still
+produce different [coverage reports](tlc/PARITY.md#reproduce-the-differences).
+
+Run either command from the repository root on Linux with Go, Java 21 and
+Python 3.9 or newer installed. Both use the bundled Java TLC revision
+`8f4bc8b`. The reports are `.cache/tlc-verdicts.jsonl` and
+`.cache/tlc-multiworker.jsonl`.
 
 ```sh
 taskset -c 0-7 python3 scripts/compare-tlc.py --verdicts
+taskset -c 0-7 python3 scripts/compare-tlc.py --multi-worker
 ```
 
 ## Refinement with hidden variables

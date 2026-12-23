@@ -2,6 +2,31 @@
 
 ## December 22, 2026
 
+### Multi-worker verdict comparison
+
+Added [35 short Java cases](test_vectors/multiworker.tsv) to the
+[comparison](PARITY.md#multi-worker-verdicts). The first JSON and TLC
+dump runs on `CodePlexBug08/MC` returned 13 in both engines, but Go also
+emitted 2405. Two liveness workers could find violating components.
+The worker that lost the claim stopped its search and reported a violation
+without having constructed a counterexample. That evaluated the trace
+export postcondition with an invalid value. `LiveWorker.CheckSccs` now
+checks ownership before signaling a result to `LiveChecker`.
+
+All 105 case runs in three rounds passed. The 18 fixed state-count triples
+agreed in each round. A further complete round after refactoring the
+runner also passed. In that round Java found a violation of `Xshrinks`
+and Go found a violation of its negation on the JSON dump. Both reported
+18 generated and 11 distinct states. Both engines reproduced the first
+property on the Java trace (13 generated, 6 distinct) and the second on
+the Go trace (11 generated, 4 distinct).
+
+The 34 regular Go translations passed, plus the two nested generation
+steps. The separate `DistributedTrace` inherited assertion remains open.
+All five `Github971` JUnit barrier tests passed. The two Go auto-worker
+`MC` dump/load cases also passed under `-race`. The existing single-worker
+runner passed focused checks for `OneBitMutexNoSymmetry`, `TLCSet` and `AS`.
+
 ### Model-checking verdict comparison
 
 Added `--verdicts` to [compare-tlc.py](../scripts/compare-tlc.py) and a

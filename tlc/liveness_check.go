@@ -1458,6 +1458,15 @@ func (lc *LiveCheck) hasLiveError() bool {
 	return lc.errFoundByID != -1
 }
 
+func (lc *LiveCheck) ownsLiveError(workerID int) bool {
+	if lc == nil {
+		return true // Standalone worker.
+	}
+	lc.errMu.Lock()
+	defer lc.errMu.Unlock()
+	return lc.errFoundByID == workerID
+}
+
 func (lc *LiveCheck) claimLiveError(workerID int) bool {
 	if lc == nil {
 		return true

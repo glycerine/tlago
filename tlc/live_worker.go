@@ -205,8 +205,13 @@ func (w *LiveWorker) CheckSccs() (bool, error) {
 				}
 				if curLink == lowLink {
 					ok, err := w.checkComponent(curState, curTidx, comStack)
-					if err != nil || !ok {
-						return !ok, err
+					if err != nil {
+						return false, err
+					}
+					if !ok {
+						// All workers stop at a violating component. Only the
+						// winner built a trace and may run its postconditions.
+						return w.ownedLiveCheck().ownsLiveError(w.ownedID()), nil
 					}
 				}
 				plowLink := dfsStack.PopLong()

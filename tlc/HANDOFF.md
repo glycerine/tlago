@@ -12,12 +12,16 @@ endpoints on cycles. Keep the Case 3 regression in
 [the CLI tests](../tlc_refinement_fair_test.go) to catch combinations
 of marks from incompatible runs.
 
-This is a tlago extension. The [Java TLC comparison](PARITY.md)
-tracks ordinary single-worker verdicts separately. Run
+The [Java TLC comparison](PARITY.md) covers ordinary local BFS. Use
 `taskset -c 0-7 python3 scripts/compare-tlc.py --verdicts` for the
-284 verdicts and 93 additional cases. Omit `--verdicts` to see the
-outstanding coverage differences. Intern model values before SANY's
-built-in names. Token IDs affect which cycle a postcondition sees.
+284 single-worker verdicts and 93 additional cases. Use `--multi-worker`
+for three rounds of 31 verdicts and four diagnostic cases at the original
+worker settings. Only the liveness worker that claims the violation may
+report the trace and evaluate its postconditions. Omit both flags to see
+the outstanding coverage differences.
+
+Intern model values before SANY's built-in names. Token IDs affect which
+cycle a postcondition sees.
 Keep same-named trace constants bound to their own module declarations.
 
 The [Lean 4 proof](lean_proof/README.md) covers the safety algorithm

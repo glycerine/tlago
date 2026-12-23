@@ -1,4 +1,4 @@
-"""Differential checks for existing, short, single-worker TLC models."""
+"""Differential checks for existing, short TLC models."""
 
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -29,13 +29,18 @@ STATS = re.compile(r"^([\d,]+) states generated, ([\d,]+) distinct states found,
 SUCCESS = "Model checking completed. No error has been found."
 
 
+def bfs_messages(output):
+    messages = [(int(k), int(level), body.strip()) for k, level, body in MESSAGE.findall(output)]
+    if [k for k, _, _ in messages if k in (2187, 2186)] != [2187, 2186]:
+        raise ValueError("missing BFS start or finish")
+    return messages
+
+
 def outcome(output, status, args):
     """Require a completed BFS and retain every verdict in emission order."""
     events = []
     if "-tool" in args:
-        messages = [(int(k), int(level), body.strip()) for k, level, body in MESSAGE.findall(output)]
-        if [k for k, _, _ in messages if k in (2187, 2186)] != [2187, 2186]:
-            raise ValueError("missing BFS start or finish")
+        messages = bfs_messages(output)
         if (status != 0) != any(level == 1 for _, level, _ in messages):
             raise ValueError("exit status conflicts with error messages")
         for code, _, body in messages:
@@ -60,16 +65,21 @@ def outcome(output, status, args):
         stats = [m.group() for m in STATS.finditer(output)]
     if status == 0 and (events != [(2193, SUCCESS)] or not stats):
         raise ValueError("incomplete success")
+    counts = state_counts(stats)
+    return dict(exit=status, events=events, counts=counts)
+
+
+def state_counts(stats):
     counts = None
     if stats:
         match = STATS.fullmatch(stats[0])
         if len(stats) != 1 or not match:
             raise ValueError("ambiguous state counts")
         counts = [int(n.replace(",", "")) for n in match.groups()]
-    return dict(exit=status, events=events, counts=counts)
+    return counts
 
 
-def execute(label, command, directory, fixture, args, modules):
+def execute(label, command, directory, fixture, args, modules, parse=outcome):
     props = {}
     if fixture.startswith("CyclicRedefine"):
         props["tlc2.tool.impl.SpecProcessor.allowCyclicRedefinitions"] = "true"
@@ -88,7 +98,7 @@ def execute(label, command, directory, fixture, args, modules):
     proc = subprocess.run([*command, *args], cwd=directory, env=env, timeout=9,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     try:
-        return outcome(proc.stdout, proc.returncode, args)
+        return parse(proc.stdout, proc.returncode, args)
     except ValueError as exc:
         raise ValueError(f"{label} exit {proc.returncode}: {exc}\n{proc.stdout[-800:]}") from exc
 

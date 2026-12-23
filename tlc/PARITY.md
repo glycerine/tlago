@@ -2,9 +2,10 @@
 
 December 22, 2026
 
-**Go and Java TLC agreed on 284 of 284 model-checking verdicts** across
-220 fixture directories. This establishes agreement on the listed single-worker
-runs. Full parity remains open, including four coverage differences below.
+**Go and Java TLC agreed on 284 of 284 single-worker verdicts and
+[31 of 31 multi-worker verdicts](#multi-worker-verdicts).** These are
+separate measurements of local breadth-first search. Full parity remains
+open, including four coverage differences below.
 
 ## Model-checking verdicts
 
@@ -15,11 +16,11 @@ taskset -c 0-7 python3 scripts/compare-tlc.py --verdicts
 ```
 
 The [manifest](test_vectors/verdicts.tsv) lists 377 distinct commands across
-304 fixture directories. Each case names an existing Go translation of a
-Java test. The selection covers short local breadth-first checks with known
-inputs, including 100 legacy suite commands. It excludes simulation, DFID,
-multi-worker and distributed execution, custom Java test overrides, generated
-trace rechecks, the Go-only `\EE` extension and long workloads. The selection
+304 fixture directories, including 220 directories with verdicts. Each
+case names an existing Go translation of a Java test. The selection covers
+short local breadth-first checks with known inputs, including 100 legacy
+suite commands. It excludes simulation, DFID, multi-worker and distributed
+execution, custom Java test overrides, generated trace rechecks, the Go-only `\EE` extension and long workloads. The selection
 is a regression corpus, with no claim of statistical sampling or completeness.
 
 | Primary outcome | Java and Go matches |
@@ -100,6 +101,90 @@ taskset -c 0-7 python3 scripts/compare-tlc.py --verdicts \
 This evidence comes from running the two executables. The [Lean proofs](lean_proof/README.md)
 cover the refinement algorithms. They do not prove equivalence of the Java
 and Go evaluators or model checkers.
+
+## Multi-worker verdicts
+
+The [multi-worker manifest](test_vectors/multiworker.tsv) covers 35 existing
+Java test cases across 19 fixture directories. **31 verdicts and four
+diagnostic cases matched in all three rounds.** A case gets credit once,
+only if every round and required replay passes.
+
+```sh
+taskset -c 0-7 python3 scripts/compare-tlc.py --multi-worker
+```
+
+| Java worker setting | Verdict cases | Separate errors |
+| --- | ---: | ---: |
+| 2 | 7 | 0 |
+| 3 | 2 | 0 |
+| 4 | 5 | 2 |
+| 10 | 1 | 0 |
+| `auto` or available processors (8 here) | 16 | 2 |
+| **Total** | **31** | **4** |
+
+The 31 comprise five successes, ten invariant violations, 13 temporal
+property violations, one `-continue` run that reports both `Inv1` and
+`Inv2` despite exit 0, and two generated trace rechecks. Each generated
+model must reproduce the `_inv` violation with four workers. The original
+runs are checked too. `PrintTraceRace` and `TSnapShot` fail while evaluating
+invariants. `Github317` and `Github317a` report an incompletely specified
+action and an invalid sequence operation. Those four errors earn no
+verdict credit. `DistributedTrace` is a local four-worker invariant
+violation in both CLIs. Its inherited JUnit success assertion remains
+[unresolved](#nine-unresolved-java-contexts).
+
+### Selection and checks
+
+At the pinned revision, 24 classes override `ModelCheckerTestCase`'s
+one-worker default. The comparison includes 20 of them. It excludes
+the ignored `TLCGetNonDeterminismTest`, the two slow `RandomSubsetNextT4`
+cases and `DepthFirstTerminate`, which rejects multiple workers in DFID.
+The other 15 cases come from the active `DumpLoadTraceTest` methods
+that dump with `auto` and reload with one worker. JSON and TLC formats
+are separate cases. The two ignored `AliasSub` cases remain excluded.
+The five `Github971` tests use queue barriers in JUnit and their Go
+translations. The CLI runs use the same configurations with natural
+scheduling. The original barrier tests were also run separately.
+
+The [comparison](../scripts/tlc_multiworker.py) uses the same pinned jar,
+private fixtures and nine-second process limit as the single-worker run.
+It fixes the seed at 1 except for `RandomElementT4`'s 15041980, uses
+fingerprint polynomial 4 for dump/load and 0 otherwise, and disables
+periodic checkpoints. The recovery case restores the original Java
+checkpoint and requires recovery to complete. The CLI comparison omits
+coverage and graph dumps. It generates trace specs only for the two
+rechecks. Every run must report the expected worker count, a completed
+BFS invocation and nonempty state statistics. The ten-worker case keeps
+ten workers on the same eight CPUs.
+
+* Compare the exit and the unordered collection of verdicts, including
+  property names, repeated violations and postcondition failures.
+  `Example1` must report both the temporal and postcondition violations.
+* For [MC.cfg](test_vectors/models/CodePlexBug08/MC.cfg), `Xshrinks` and
+  its negation can fail on different behaviors. Either can finish first.
+  Each engine must reproduce its own violation. The other engine must
+  also report the same property, exit and state counts on that exact
+  trace. Both JSON and TLC dumps are checked in both directions.
+* Require the manifest's generated, distinct and queued counts on 18
+  fixed searches. `Github866` runs until every worker updates a register.
+  Require its postcondition and an empty queue. Counts for interrupted
+  searches and diagnostic errors are recorded separately. Worker order,
+  depth, counterexample bytes and work before the first error can differ.
+
+The report `.cache/tlc-multiworker.jsonl` records both sides for each case
+and round. A mismatch or timeout fails the command. To focus on the
+competing liveness workers, for example, run
+
+```sh
+taskset -c 0-7 python3 scripts/compare-tlc.py --multi-worker --repeat 5 \
+  --case TestJavaLivenessMCDumpLoadTraceJSONAutoWorkers \
+  --case TestJavaLivenessMCDumpLoadTraceTLCAutoWorkers \
+  --report .cache/tlc-multiworker-mc.jsonl
+```
+
+Repeated runs sample worker schedules. They cannot establish equivalence
+for every interleaving. This comparison covers local BFS only and does
+not exercise the distributed protocol or multi-threaded simulation.
 
 ## Reproduce the differences
 
