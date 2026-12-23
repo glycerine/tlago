@@ -3,7 +3,7 @@
 This project models the finite-state safety checker in
 [refinement.go](../refinement.go). Its main result is
 [`EE.Runner.run_correct`](EE/Runner.lean). For an accepted `-refinement`
-configuration and a complete concrete exploration, the executable Lean search
+safety configuration and a complete concrete exploration, the executable Lean search
 returns success **if and only if every selected property holds on every
 concrete behavior**. Each property may have its own hidden variables.
 
@@ -110,6 +110,31 @@ the [oracle cases](../test_vectors/ee_oracle/README.md).
   that a definite value match implies equality. The evaluator remains
   responsible for which bindings an expression reads in a partial state.
 
+## Separate fairness results
+
+[Fairness.lean](EE/Fairness.lean) adds six results to the safety model.
+
+* `implementation` characterizes safety under arbitrary implementation
+  assumptions. Exactly the prefixes of fair behaviors need a witness.
+  `machineClosed` proves that the original executable safety search suffices
+  when every finite prefix extends to a fair behavior.
+* `marks` derives the per-condition acceptance criterion for a repeated
+  nonempty loop, including the effect of an arbitrary finite stem.
+  `pruneStrong` proves that a strongly fair suffix with no recurring action
+  hit must eventually avoid all enabling edges.
+* `Profile.compose_exact` proves composition preserves reachability and
+  each individually attainable mark for fixed hidden endpoints and an
+  exact set of enabled strong conditions. Distinct marks may require
+  different paths on different laps.
+* `noPatchwork` proves the obstruction in Case 3. An irreversible switch
+  out of a state required by every toggle cannot be weakly fair on an
+  infinitely toggling run.
+
+`Runner.allowed` describes the original safety fragment. The separate
+theorems assume the given enabledness and action events. They do not
+verify the Go SCC implementation, lasso enumeration, dominance pruning,
+or the full reduction from arbitrary infinite behaviors to profiles.
+
 ## Assumptions and limits
 
 * The proof starts after parsing, name resolution, level classification
@@ -135,5 +160,6 @@ the [oracle cases](../test_vectors/ee_oracle/README.md).
   evaluator exceptions are outside those theorems. The model abstracts
   diagnostic formatting, CLI parsing, Go memory management and scheduling.
   It does not mechanically translate or certify the Go source or binary.
-* This is the supported finite-state safety fragment. It makes no claim
-  about fairness, unrestricted temporal quantification or Java TLC parity.
+* The end-to-end proof covers the finite-state safety fragment. The
+  project makes no claim about unrestricted temporal quantification or
+  Java TLC parity.

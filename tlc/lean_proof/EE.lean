@@ -1,3 +1,4 @@
+import EE.Fairness
 import EE.Loops
 import EE.Runner
 import EE.History
@@ -18,3 +19,10 @@ import EE.History
 #print axioms EE.History.complete
 #print axioms EE.Runner.queue_correct
 #print axioms EE.Generator.scan_close
+
+#print axioms EE.Fairness.implementation
+#print axioms EE.Fairness.machineClosed
+#print axioms EE.Fairness.marks
+#print axioms EE.Fairness.noPatchwork
+#print axioms EE.Fairness.Profile.compose_exact
+#print axioms EE.Fairness.pruneStrong

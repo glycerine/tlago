@@ -200,7 +200,7 @@ THEOREM Fair => \EE h : h = 0 /\ [][FALSE]_<<x,h>>
 		{"two checks", "SPECIFICATION Spec\nPROPERTY Refines Fails", nil, tlc.ExitStatusViolationLiveness, "Action property Fails"},
 		{"ordinary invariant", "SPECIFICATION Spec\nPROPERTY Refines\nINVARIANT AlwaysZero", nil, tlc.ExitStatusViolationSafety, "AlwaysZero"},
 		{"ordinary liveness", "SPECIFICATION Spec\nPROPERTY Refines Live", nil, tlc.ExitStatusViolationLiveness, "Temporal property Live was violated"},
-		{"fair implementation", "SPECIFICATION Fair\nPROPERTY Refines", nil, tlc.ExitStatusError, "fairness"},
+		{"fair implementation", "SPECIFICATION Fair\nPROPERTY Refines", nil, tlc.ExitStatusViolationLiveness, "Back to state"},
 		{"view", "SPECIFICATION Spec\nPROPERTY Refines\nVIEW AlwaysZero", nil, tlc.ExitStatusError, "SYMMETRY or VIEW"},
 		{"simulation", "SPECIFICATION Spec\nPROPERTY Refines", []string{"-simulate", "num=1"}, tlc.ExitStatusError, "breadth-first"},
 		{"dfid", "SPECIFICATION Spec\nPROPERTY Refines", []string{"-dfid", "1"}, tlc.ExitStatusError, "breadth-first"},

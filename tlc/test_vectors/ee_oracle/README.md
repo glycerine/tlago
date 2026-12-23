@@ -10,11 +10,27 @@ the shared TLC CLI with one worker. They require neither Java nor a download.
 taskset -c 0-7 go test -tags=ee_oracle -p=1 -count=1 -timeout=0 -v . -run '^TestEEOracle'
 ```
 
-Each child process has a 24-hour deadline. The build tag separates these
+The original safety cases have a 24-hour deadline per child process. The build tag separates these
 checks from the routine suite, and `-timeout=0` turns off the shorter Go
 package deadline. The complete run took about 86 minutes on the development
 machine. To replay just the two-reader, two-writer Afek abstraction,
 use `-run '^TestEEOracleLamport$/^AfekSimplified_to_NewLinearSnapshot$'`.
+
+### Fairness cases
+
+Run the [fairness specification](../../FAIRNESS.md) examples separately with
+
+```sh
+taskset -c 0-7 go test -tags=ee_oracle -count=1 -v . -run '^TestEEOracleFair'
+```
+
+The one-processor write-through cache and one-reader, one-writer snapshot
+must refine their fair abstractions. Removing cache miss and write progress
+or reader completion must produce a liveness violation. The snapshot
+counterexample must show a reader starting and then stuttering with the
+writer idle. Two-processor cache checks are retained with a slow-test skip.
+The [small cases and generated models](../../../tlc_refinement_fair_test.go)
+run without the build tag.
 
 ### Expected results
 

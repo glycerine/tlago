@@ -100,18 +100,67 @@ use the ordinary TLC `PROPERTY` mechanism without the flag.
   stuttering. It revisits a concrete state when the set of possibilities
   differs. The number of sets can grow exponentially. An unbounded hidden
   counter can prevent termination.
-- This extension covers safety refinement. Fairness assumptions and general
-  temporal formulas under `\EE` are unsupported. Ordinary configured invariants
-  and separate liveness properties still run through TLC.
+- Both specifications may include conjunctions of weak and strong fairness
+  (`WF` and `SF`), including `\A` over a finite constant set. Other temporal
+  conditions such as `<>P` or `P ~> Q` are unsupported in these conjunctions.
+  Ordinary configured invariants and separate liveness properties still run
+  through TLC. A matching theorem with a nested, unselected `\EE` produces
+  a warning naming the theorem.
 - Use a fresh local breadth-first run. Multiple workers are supported.
   Simulation, DFID, recovery, time limits, debugger runs, `VIEW`, and
   `SYMMETRY` are incompatible with this option. Without `-refinement` TLC
   skips the extra graph recording and witness search.
 
+### Fairness under temporal hiding
+
+In this example `h` records the previous value of `x`. Check `Toggle.tla`
+with `SPECIFICATION Spec` and `PROPERTY Refines` in `Toggle.cfg`.
+
+```tla
+---- MODULE Toggle ----
+VARIABLE x
+Next == x' = IF x = 0 THEN 1 ELSE 0
+Spec == x = 0 /\ [][Next]_x /\ WF_x(Next)
+Refines == \EE h : h = 0 /\ [][Next /\ h' = x]_<<x,h>> /\ WF_x(Next)
+====
+```
+
+`tlago -refinement Toggle.tla` succeeds. Remove `/\ WF_x(Next)` from
+`Spec` alone and TLC reports a liveness violation. The implementation
+can now stay at `x = 0` forever.
+
+Each fair implementation behavior needs **one hidden run satisfying all
+abstract conditions together**. A different witness taking a fair action
+at every step is insufficient. Hidden actions may run indefinitely when the
+implementation stops. Between concrete steps the checker allows any finite
+number of hidden actions.
+
+With only implementation fairness, the safety search checks a failing
+prefix for a fair continuation before reporting it. With abstract fairness,
+the checker also searches cycles, tracking which hidden states each path
+connects. This search can take exponential time and space. Each side supports
+up to 64 fairness conditions after expansion. Exceeding the limit gives an
+undetermined result and a nonzero exit status.
+
+A safety violation exhausts the possible hidden values. A liveness violation
+means every prefix has a witness but no single run is fair. The trace ends
+with a loop or stuttering. Constraints limit the verdict to the explored
+graph. If a safety prefix has no fair continuation within a constraint,
+the checker reports the prefix separately because leaving the bound may
+allow a fair extension. Action enabledness always uses the unconstrained
+action. Use `-deadlock` if terminal states are intentional.
+
+See [the fairness specification](tlc/FAIRNESS.md) and
+[the executable cases](tlc_refinement_fair_test.go). The latter include
+Case 3 and an independent closed-walk check of 24 generated abstractions.
+
 The [Lean 4 proof](tlc/lean_proof/README.md) establishes termination,
-soundness and completeness for an executable model of this safety checker.
+soundness and completeness for an executable model of the safety checker.
 It assumes complete graph recording, correct TLC evaluation and
 collision-free fingerprints on the finite domains being checked.
+Separate results cover implementation fairness, cycle marks, strong
+fairness pruning, profile composition and Case 3. The complete fair
+cycle search remains outside the end-to-end proof.
 
 ## Commands
 
@@ -170,7 +219,10 @@ TLAGO_EE_SEED=131 taskset -c 0-7 go test . -count=1 -v -run '^TestRefinementRand
 
 The [offline refinement suite](tlc/test_vectors/ee_oracle/README.md)
 checks all 19 supplied oracle verdicts and 15 more cases using Lamport and
-Merz's original modules. The `ee_oracle` tag keeps the larger models out of
+Merz's original modules. Run `taskset -c 0-7 go test -tags=ee_oracle
+-count=1 . -run '^TestEEOracleFair'` for the one-processor cache and bounded
+snapshot with and without progress assumptions. Both two-processor cache
+cases are skipped under the short-test limit. The `ee_oracle` tag keeps the larger models out of
 routine tests. Allow up to 24 hours per case by disabling Go's package timer.
 
 ```sh

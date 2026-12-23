@@ -53,6 +53,10 @@ func (p *SpecProcessor) checkNextStateSubscript(tool *Tool, expr SemanticNode, c
 }
 
 func subscriptVariables(tool *Tool, expr SemanticNode, c *Context) []*SymbolNode {
+	return collectSubscriptVariables(tool, expr, c, false)
+}
+
+func collectSubscriptVariables(tool *Tool, expr SemanticNode, c *Context, refinement bool) []*SymbolNode {
 	var components []*SymbolNode
 	var enter func(SemanticNode, *Context)
 	enter = func(node SemanticNode, con *Context) {
@@ -96,6 +100,11 @@ func subscriptVariables(tool *Tool, expr SemanticNode, c *Context) []*SymbolNode
 		case *LabelNode:
 			enter(n.Body, con)
 		default:
+			// A mapping can replace a visible component with a literal.
+			// It contributes no private slot to the refinement subscript.
+			if refinement && tool.GetLevelBound(node, con) == TLCLevelConstant {
+				return
+			}
 			panic(NewTLCRuntimeException(ECTLCCantHandleSubscript, SemanticString(node)))
 		}
 	}

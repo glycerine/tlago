@@ -13,12 +13,15 @@ import (
 // set of possible witnesses when reached along this particular prefix.
 type refinementGraph struct {
 	IStateWriter
-	ctx     context.Context
-	checks  []*refinement
-	mu      sync.Mutex
-	initial []uint64
-	states  map[uint64]*TLCStateMut
-	edges   map[uint64][]refinementEdge
+	ctx            context.Context
+	checks         []*refinement
+	implementation fairness
+	constrained    bool
+	noFairSuffix   map[uint64]bool
+	mu             sync.Mutex
+	initial        []uint64
+	states         map[uint64]*TLCStateMut
+	edges          map[uint64][]refinementEdge
 }
 
 type refinementEdge struct {
@@ -67,11 +70,15 @@ func (t *TLC) prepareRefinement(ctx context.Context) (func(), error) {
 	if tool.HasSymmetry() || tool.GetViewSpec() != nil {
 		return nil, fmt.Errorf("-refinement requires complete concrete states without SYMMETRY or VIEW")
 	}
-	if len(tool.GetTemporals()) != 0 {
-		return nil, fmt.Errorf("-refinement does not support fairness or other temporal conjuncts in the implementation")
+	impl := &refinement{tool: tool}
+	for _, a := range tool.GetTemporals() {
+		if err := impl.decompose(a.ownedPred(), a.ownedContext(), true); err != nil {
+			return nil, fmt.Errorf("implementation: %w", err)
+		}
 	}
 	g := &refinementGraph{
 		ctx: ctx, IStateWriter: t.StateWriter,
+		implementation: impl.fair, constrained: tool.HasStateOrActionConstraints(),
 		states: make(map[uint64]*TLCStateMut),
 		edges:  make(map[uint64][]refinementEdge),
 	}
@@ -123,7 +130,7 @@ func refinementTheorems(p *SpecProcessor) []*Action {
 	var properties []*Action
 	for _, th := range p.RootModule.GetTheorems() {
 		imp := refinementOp(th.GetTheorem(), OpcodeImplies)
-		if imp == nil || len(imp.Args) != 2 || refinementOp(imp.Args[1], OpcodeTE) == nil {
+		if imp == nil || len(imp.Args) != 2 {
 			continue
 		}
 		lhs, ok := imp.Args[0].(*OpApplNode)
@@ -134,9 +141,33 @@ func refinementTheorems(p *SpecProcessor) []*Action {
 		if th.GetName() != nil {
 			name = th.GetName().String()
 		}
+		if refinementOp(imp.Args[1], OpcodeTE) == nil {
+			if containsRefinement(imp.Args[1], make(map[SemanticNode]bool)) {
+				ToolIOPrintln("Warning: skipping " + name + ": consequent contains \\EE but is not a supported refinement property")
+			}
+			continue
+		}
 		properties = append(properties, NewAction(imp.Args[1], EmptyContext, name))
 	}
 	return properties
+}
+
+func containsRefinement(n SemanticNode, seen map[SemanticNode]bool) bool {
+	if isNil(n) || seen[n] {
+		return false
+	}
+	seen[n] = true
+	if a, ok := n.(*OpApplNode); ok {
+		if GetOpCode(a.Operator.Name) == OpcodeTE || (a.Operator.Definition != nil && containsRefinement(a.Operator.Definition, seen)) {
+			return true
+		}
+	}
+	for _, child := range SemanticListOfChildren(n) {
+		if containsRefinement(child, seen) {
+			return true
+		}
+	}
+	return false
 }
 
 // A witness is a completed TLC state with the concrete values pre-bound and
@@ -151,6 +182,9 @@ type refinement struct {
 	init       []*Action
 	next       *Action
 	subscript  SemanticNode
+	fair       fairness
+	product    []*refinementPrefix
+	successors map[refinementStep][]*TLCStateMut
 }
 
 func (r *refinement) compile(property *Action) error {
@@ -170,7 +204,7 @@ func (r *refinement) compile(property *Action) error {
 		}
 		body = ee.Args[0]
 	}
-	if err := r.decompose(body, c); err != nil {
+	if err := r.decompose(body, c, false); err != nil {
 		return err
 	}
 	if len(r.hidden) == 0 || len(r.init) == 0 || r.next == nil {
@@ -181,9 +215,9 @@ func (r *refinement) compile(property *Action) error {
 
 // Expand only the temporal skeleton. Leave state predicates and actions to
 // TLC's usual generators, including their finite enumeration rules.
-func (r *refinement) decompose(n SemanticNode, c *Context) error {
+func (r *refinement) decompose(n SemanticNode, c *Context, fairOnly bool) error {
 	t := r.tool
-	if t.GetLevelBound(n, c) <= TLCLevelState {
+	if !fairOnly && t.GetLevelBound(n, c) <= TLCLevelState {
 		r.init = append(r.init, NewUnnamedAction(n, c))
 		return nil
 	}
@@ -193,25 +227,46 @@ func (r *refinement) decompose(n SemanticNode, c *Context) error {
 		for _, sub := range a.Substs {
 			c1 = c1.Cons(sub.GetOp(), t.GetVal(sub.GetExpr(), c, false))
 		}
-		return r.decompose(a.GetBody(), c1)
+		return r.decompose(a.GetBody(), c1, fairOnly)
 	case *LabelNode:
-		return r.decompose(a.Body, c)
+		return r.decompose(a.Body, c, fairOnly)
 	case *LetInNode:
-		return r.decompose(a.Body, letDefinitionsContext(c, a.Lets, a.Bindings...))
+		return r.decompose(a.Body, letDefinitionsContext(c, a.Lets, a.Bindings...), fairOnly)
 	case *OpApplNode:
 		switch GetOpCode(a.Operator.Name) {
 		case OpcodeLand, OpcodeCL:
 			for _, arg := range a.Args {
-				if err := r.decompose(arg, c); err != nil {
+				if err := r.decompose(arg, c, fairOnly); err != nil {
 					return err
 				}
 			}
 			return nil
 		case OpcodeNop:
-			return r.decompose(a.Args[0], c)
+			return r.decompose(a.Args[0], c, fairOnly)
+		case OpcodeWF, OpcodeSF:
+			return r.fair.add(a, c)
+		case OpcodeBF:
+			for _, bound := range a.GetBdedQuantBounds() {
+				if t.GetLevelBound(bound, c) != TLCLevelConstant {
+					return fmt.Errorf("fairness requires constant bounds at %s", semanticNodeLocationString(bound))
+				}
+			}
+			enum, err := t.Contexts(a, c, EmptyState, EmptyState, EvalClear, DoNotRecordCostModel)
+			if err != nil {
+				return fmt.Errorf("fairness at %s: %w", semanticNodeLocationString(n), err)
+			}
+			for c1 := enum.NextElement(); c1 != nil; c1 = enum.NextElement() {
+				if err := r.decompose(a.Args[0], c1, true); err != nil {
+					return err
+				}
+			}
+			return enum.Err()
 		case OpcodeBox:
+			if fairOnly {
+				break
+			}
 			if box := refinementOp(a.Args[0], OpcodeSA); box != nil && r.next == nil {
-				components := subscriptVariables(r.tool, box.Args[1], c)
+				components := collectSubscriptVariables(r.tool, box.Args[1], c, true)
 				for _, v := range r.hidden {
 					if !slices.Contains(components, v) {
 						return fmt.Errorf("hidden variable %s must be a component of the stuttering subscript", v.Name)
@@ -226,16 +281,20 @@ func (r *refinement) decompose(n SemanticNode, c *Context) error {
 				return nil
 			}
 		case 0:
-			if def, ok := t.LookupSymbolValue(a.Operator, c, false).(*OpDefNode); ok && !def.GetInRecursive() {
+			value := t.LookupSymbolValue(a.Operator, c, false)
+			if lazy, ok := value.(*LazyValue); ok {
+				return r.decompose(lazy.ownedExpr(), lazy.ownedContext(), fairOnly)
+			}
+			if def, ok := value.(*OpDefNode); ok && !def.GetInRecursive() {
 				c1, err := t.GetOpContext(def, a.Args, c, false)
 				if err != nil {
 					return err
 				}
-				return r.decompose(def.GetBody(), c1)
+				return r.decompose(def.GetBody(), c1, fairOnly)
 			}
 		}
 	}
-	return fmt.Errorf("unsupported refinement formula at %s, expected Init /\\ [][Next]_vars without fairness", semanticNodeLocationString(n))
+	return fmt.Errorf("unsupported refinement formula at %s, expected a conjunction of WF or SF for fairness", semanticNodeLocationString(n))
 }
 
 func (r *refinement) extend(s *TLCStateMut) *TLCStateMut {
@@ -260,6 +319,11 @@ func (r *refinement) add(w *witnesses, s *TLCStateMut) error {
 			return err
 		}
 	}
+	w.insert(s)
+	return nil
+}
+
+func (w *witnesses) insert(s *TLCStateMut) {
 	fp := s.FingerPrint()
 	if w.seen == nil {
 		w.seen = make(map[uint64]bool)
@@ -268,7 +332,6 @@ func (r *refinement) add(w *witnesses, s *TLCStateMut) error {
 		w.seen[fp] = true
 		w.states = append(w.states, s.Copy())
 	}
-	return nil
 }
 
 // A set has no enumeration order. Encode the sorted TLC fingerprints without
@@ -332,8 +395,11 @@ func (r *refinement) step(from, to *TLCStateMut, w *witnesses, allowStutter bool
 
 type refinementPrefix struct {
 	refinementEdge
-	parent *refinementPrefix
-	w      witnesses
+	parent   *refinementPrefix
+	w        witnesses
+	out      []productEdge
+	loop     []refinementEdge
+	liveness bool
 }
 
 // Explore the product of the concrete graph and the powerset of hidden
@@ -341,7 +407,11 @@ type refinementPrefix struct {
 // For finite safety specifications, nonempty sets at every depth imply
 // an infinite witness by finite branching (Koenig's lemma).
 func (g *refinementGraph) search(r *refinement) (*refinementPrefix, error) {
-	seen := make(map[string]bool)
+	seen := make(map[string]int)
+	if len(r.fair.conditions) > 0 {
+		r.successors = make(map[refinementStep][]*TLCStateMut)
+		defer func() { r.successors = nil; r.product = nil }()
+	}
 	var queue []*refinementPrefix
 	visit := func(parent *refinementPrefix, e refinementEdge) (*refinementPrefix, error) {
 		s := g.states[e.to]
@@ -355,13 +425,13 @@ func (g *refinementGraph) search(r *refinement) (*refinementPrefix, error) {
 			}
 		} else {
 			for _, from := range parent.w.states {
-				if err := r.step(from, s, &p.w, true); err != nil {
+				if err := r.advance(from, s, &p.w, true); err != nil {
 					return nil, err
 				}
 			}
 		}
 		if len(p.w.states) == 0 {
-			return p, nil
+			return g.fairContinuation(r.tool, p)
 		}
 		// Temporal hiding permits insertion of finite sequences of steps
 		// which change only hidden variables. Close to a fixed point.
@@ -369,15 +439,24 @@ func (g *refinementGraph) search(r *refinement) (*refinementPrefix, error) {
 			if err := g.ctx.Err(); err != nil {
 				return nil, err
 			}
-			if err := r.step(p.w.states[i], s, &p.w, false); err != nil {
+			if err := r.advance(p.w.states[i], s, &p.w, false); err != nil {
 				return nil, err
 			}
 		}
 		// Each witness fingerprint also includes the concrete state.
 		key := p.w.key()
-		if !seen[key] {
-			seen[key] = true
+		dst, known := seen[key]
+		if !known {
+			dst = len(r.product)
+			seen[key] = dst
 			queue = append(queue, p)
+			if len(r.fair.conditions) > 0 {
+				r.product = append(r.product, p)
+				p.out = append(p.out, productEdge{refinementEdge{to: p.to}, dst})
+			}
+		}
+		if parent != nil && len(r.fair.conditions) > 0 && parent.to != e.to {
+			parent.out = append(parent.out, productEdge{e, dst})
 		}
 		return nil, nil
 	}
@@ -396,18 +475,26 @@ func (g *refinementGraph) search(r *refinement) (*refinementPrefix, error) {
 			}
 		}
 		// Descendants only need the incoming edge for trace printing.
-		p.w = witnesses{}
+		if len(r.fair.conditions) == 0 {
+			p.w = witnesses{}
+		}
 	}
-	return nil, nil
+	if len(r.product) > 0 {
+		return g.checkFairWitnesses(r)
+	}
+	return nil, g.ctx.Err()
 }
 
 func (g *refinementGraph) check() int {
+	if g.constrained {
+		ToolIOPrintln("Refinement checks cover only behaviors within the configured constraints.")
+	}
 	for _, r := range g.checks {
 		name := r.name
 		ToolIOPrintln("Checking refinement " + name)
 		bad, err := g.search(r)
 		if err != nil {
-			return PrintError(ECGeneral, "Cannot check refinement "+name+": "+err.Error())
+			return PrintError(ECGeneral, "Refinement undetermined for "+name+": "+err.Error())
 		}
 		if bad != nil {
 			return g.report(name, bad)
@@ -417,16 +504,48 @@ func (g *refinementGraph) check() int {
 }
 
 func (g *refinementGraph) report(name string, bad *refinementPrefix) int {
-	if bad.parent == nil {
-		return PrintError(ECTLCPropertyViolatedInitial, name, g.states[bad.to].String())
+	code := ECTLCActionPropertyViolatedBehavior
+	if bad.liveness {
+		code = PrintError(ECTLCTemporalPropertyViolated, name)
+		ToolIOPrintln("Refinement liveness violation: hidden values fit every prefix but no single hidden run is fair.")
+	} else {
+		ToolIOPrintln("Refinement safety violation: no hidden value fits the prefix.")
+		if bad.parent == nil {
+			code = PrintError(ECTLCPropertyViolatedInitial, name, g.states[bad.to].String())
+		}
 	}
-	PrintError(ECTLCActionPropertyViolatedBehavior, name)
-	PrintError(ECTLCBehaviorUpToThisPoint)
-	var trace []*refinementPrefix
+	if code == ECTLCActionPropertyViolatedBehavior {
+		PrintError(code, name)
+	}
+	if bad.liveness {
+		PrintError(ECTLCCounterExample)
+	} else {
+		PrintError(ECTLCBehaviorUpToThisPoint)
+	}
+	var trace []refinementEdge
 	for p := bad; p != nil; p = p.parent {
-		trace = append(trace, p)
+		trace = append(trace, p.refinementEdge)
 	}
 	slices.Reverse(trace)
+	// A stutter inside a longer walk adds no implementation marks:
+	// the next outgoing edge already includes the same source state.
+	// Synthetic stutters have no TLC action to print.
+	if len(bad.loop) > 1 {
+		previous := bad.to
+		loop := slices.DeleteFunc(bad.loop, func(e refinementEdge) bool {
+			stutter := previous == e.to
+			previous = e.to
+			return stutter
+		})
+		if len(loop) == 0 {
+			loop = []refinementEdge{{to: bad.to}}
+		}
+		bad.loop = loop
+	}
+	start := len(trace)
+	if len(bad.loop) > 0 {
+		trace = append(trace, bad.loop[:len(bad.loop)-1]...)
+	}
 	var prev *TLCStateMut
 	for i, p := range trace {
 		s := g.states[p.to].Copy()
@@ -436,8 +555,17 @@ func (g *refinementGraph) report(name string, bad *refinementPrefix) int {
 			info = NewTLCStateInfo(s, p.action)
 		}
 		info.StateNumber = int64(i + 1)
-		PrintInvariantViolationStateTraceState(info, prev, i+1, p == bad)
+		PrintInvariantViolationStateTraceState(info, prev, i+1, i == len(trace)-1)
 		prev = s
 	}
-	return ECTLCActionPropertyViolatedBehavior
+	switch len(bad.loop) {
+	case 0:
+		ToolIOPrintln("No fair continuation within the constraints. Leaving the bound may extend this prefix.")
+	case 1:
+		PrintStutteringState(start)
+	default:
+		last := bad.loop[len(bad.loop)-1]
+		PrintBackToState(NewTLCStateInfo(g.states[last.to], last.action), start)
+	}
+	return code
 }

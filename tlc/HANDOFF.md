@@ -2,18 +2,24 @@
 
 Updated December 22, 2026.
 
-The optional `-refinement` flag checks finite-state safety refinement with
-`\EE` during local breadth-first model checking. The [README](../README.md)
-explains the supported properties, theorem selection, and restrictions.
-The implementation and unit tests are in `refinement.go` and
-`refinement_test.go`. The root package tests the CLI and the example in
-`examples/refinement`. This is a tlago extension. The [Java TLC comparison](PARITY.md)
+The optional `-refinement` flag checks finite-state refinement with `\EE`
+during local breadth-first model checking. Both sides support conjunctions
+of `WF` and `SF`. See the [README](../README.md) for limits and
+[FAIRNESS.md](FAIRNESS.md) for the original specification.
+`refinement_fair.go` checks for a fair implementation continuation when
+a prefix loses its last witness. `refinement_profile.go` tracks hidden
+endpoints on cycles. Keep the Case 3 regression in
+[the CLI tests](../tlc_refinement_fair_test.go) to catch combinations
+of marks from incompatible runs.
+
+This is a tlago extension. The [Java TLC comparison](PARITY.md)
 found reproducible coverage differences. Run
 `taskset -c 0-7 python3 scripts/compare-tlc.py` to see the outstanding diffs.
 Keep same-named trace constants bound to their own module declarations.
 
-The [Lean 4 proof](lean_proof/README.md) covers the finite-state refinement
-algorithm and lists the assumptions on TLC. Run
+The [Lean 4 proof](lean_proof/README.md) covers the finite-state safety
+algorithm and selected fairness results. End-to-end verification of the
+fair cycle search remains open. Run
 `taskset -c 0-7 ./tlc/lean_proof/check.sh` from the repository root.
 
 The [randomized history tests](../tlc_refinement_random_test.go) check both

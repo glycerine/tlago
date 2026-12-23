@@ -263,3 +263,78 @@ Spec == Clock!Spec`, 1)
 		})
 	}
 }
+
+// FAIRNESS.md §6.2. Use the published modules and the same private
+// INSTANCE parameters as the safety oracles. The weakened specifications
+// change only their implementation fairness assumptions.
+func TestEEOracleFairCache(t *testing.T) {
+	const src = "test_vectors/Examples/specifications/SpecifyingSystems/Liveness"
+	for _, tc := range []struct {
+		name          string
+		two, weakened bool
+	}{
+		{"one", false, false}, {"one_without_progress", false, true},
+		{"two", true, false}, {"two_weak", true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.two {
+				t.Skip("test is too slow")
+			}
+			dir := t.TempDir()
+			oracleSources(t, dir, src)
+			_, constants, ok := strings.Cut(oracleRead(t, src+"/MCLiveWriteThroughCache.cfg"), "\nCONSTANTS\n")
+			if !ok {
+				t.Fatal("missing published constants")
+			}
+			spec, extra, violation := "LSpec", "", ""
+			if !tc.two {
+				constants = strings.Replace(constants, "{p1, p2}", "{p1}", 1)
+			}
+			if tc.weakened {
+				spec, violation = "Weakened", "Refinement liveness violation"
+				condition := ""
+				if tc.two {
+					condition = ` /\ WF_vars(RdMiss(p) \/ DoWr(p))`
+				}
+				extra = `Weakened == Spec /\ (\A p \in Proc : WF_vars(Rsp(p) \/ DoRd(p))` + condition + `)
+                 /\ WF_vars((QCond /\ MemQWr) \/ MemQRd)`
+			}
+			pair := oraclePair{"MCLiveWriteThroughCache", "LiveInternalMemory", "mem ctl buf", "!LISpec"}
+			checkOracle(t, dir, pair.module(extra), "SPECIFICATION "+spec+"\nCONSTANTS\n"+constants, violation)
+		})
+	}
+}
+
+func TestEEOracleFairSnapshot(t *testing.T) {
+	const extra = `FiniteNat == 0..2
+Short == \A i \in Readers : Len(rstate[i]) < 3
+CONSTANTS OracleNotMemVal, OracleNotRegVal
+Weakened == SafeSpec /\ \A i \in Writers : WF_vars(DoWr(i)) /\ WF_vars(EndWr(i))`
+	const cfg = `
+CONSTANTS Readers={r1} Writers={w1} RegVals={v1,v2} InitRegVal=v1
+          NotRegVal=NotRegVal NotMemVal=NotMemVal Nat <- FiniteNat
+CONSTANTS OracleNotMemVal=NotMemVal NotMemVal <- [LinearSnapshot] OracleNotMemVal
+CONSTANTS OracleNotRegVal=NotRegVal NotRegVal <- [LinearSnapshot] OracleNotRegVal
+CONSTRAINT Short
+PROPERTY Refines
+`
+	for _, spec := range []string{"Spec", "Weakened"} {
+		t.Run(spec, func(t *testing.T) {
+			dir := t.TempDir()
+			oracleSources(t, dir, eeOracleDir+"/lamport_auxiliary")
+			pair := oraclePair{"NewLinearSnapshot", "LinearSnapshot", "mem istate", "!Spec"}
+			writeRefinementFile(t, dir, "Compare.tla", pair.module(extra))
+			writeRefinementFile(t, dir, "Compare.cfg", "SPECIFICATION "+spec+cfg)
+			want := 0
+			if spec == "Weakened" {
+				want = tlc.ExitStatusViolationLiveness
+			}
+			out := refinementCLI(t, dir, want, "-deadlock", "-noTE", "-refinement", "Compare.tla")
+			if !strings.Contains(out, "Checking refinement Refines") || (want != 0 &&
+				(!strings.Contains(out, "BeginRd(r1)") || !strings.Contains(out, "Stuttering") ||
+					strings.Contains(out, "BeginWr("))) {
+				t.Fatal(out)
+			}
+		})
+	}
+}

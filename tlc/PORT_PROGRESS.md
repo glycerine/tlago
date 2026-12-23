@@ -2,6 +2,42 @@
 
 ## December 22, 2026
 
+### Fairness under temporal hiding
+
+Implemented the [fairness specification](FAIRNESS.md) for conjunctions
+of `WF` and `SF` under `-refinement`, with up to 64 conditions per side.
+The implementation-only path searches for a fair continuation after the
+last witness disappears. With hidden fairness, the checker retains the
+reachable product edges and tests profiles on cycles. Profiles keep
+distinct sets of enabled strong conditions for each hidden endpoint pair.
+SCC pruning removes enabling edges when a strong condition cannot be
+taken inside a component. Singleton witness sets use a direct cycle check.
+
+The acceptance probes exposed two bugs during development. A literal
+mapping such as `x <- 0` could abort subscript collection. Synthetic
+stutters had no action label when printing a longer cycle. Both probes
+now pass. Ordinary TLC subscript collection retains its previous behavior.
+
+On CPUs 0–7 the guarded root selection `^TestRefinement` reported
+117 passes, including the 16 small cases reconstructed from the specification,
+rejection and constraint probes, and 24 generated abstractions compared with
+independent closed-walk enumeration. The guarded `tlc` suite reported
+17,892 passes and 15 skips in 44.348 seconds. The build and
+`go vet -stdmethods=false ./...` passed.
+
+The tagged `^TestEEOracleFair` selection passed the one-processor cache,
+the bounded snapshot and both progress mutants. The snapshot counterexample
+starts a read with the writer idle, then stutters. The two-processor cache
+and its mutant hit an eight-second probe cutoff. Their tests are retained
+with the required slow-test skip. Neither has a verified verdict here.
+
+The Lean build and module replay passed. Separate theorems cover the
+implementation prefix criterion, machine closure, recurring marks,
+strong fairness pruning, profile composition and Case 3. Verification
+of the complete fair cycle search remains open.
+
+### Safety refinement
+
 Added opt-in finite-state `\EE` safety refinement to the shared TLC runner.
 A state writer records the constrained concrete graph, including edges to
 seen states. After exploration, the checker searches sets of possible
