@@ -167,6 +167,15 @@ TLAGO_EE_SEED=128 python3 scripts/test-fast.py --package . --run '^TestRefinemen
 TLAGO_EE_SEED=131 taskset -c 0-7 go test . -count=1 -v -run '^TestRefinementRandomHistory$/^seed_131$'
 ```
 
+The [offline refinement suite](tlc/test_vectors/ee_oracle/README.md)
+checks all 19 supplied oracle verdicts and 15 more cases using Lamport and
+Merz's original modules. The `ee_oracle` tag keeps the larger models out of
+routine tests. Allow up to 24 hours per case by disabling Go's package timer.
+
+```sh
+taskset -c 0-7 go test -tags=ee_oracle -p=1 -count=1 -timeout=0 -v . -run '^TestEEOracle'
+```
+
 `make dist` uses Python 3 to package the binary, examples, and
 [third-party notices](THIRD_PARTY_NOTICES.md) in `dist/`.
 

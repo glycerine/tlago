@@ -150,7 +150,7 @@ type refinement struct {
 	hidden     []*SymbolNode
 	init       []*Action
 	next       *Action
-	unchanged  *Action
+	subscript  SemanticNode
 }
 
 func (r *refinement) compile(property *Action) error {
@@ -218,7 +218,7 @@ func (r *refinement) decompose(n SemanticNode, c *Context) error {
 					}
 				}
 				r.next = NewUnnamedAction(box.Args[0], c)
-				r.unchanged = NewUnnamedAction(NewBuiltinOpApplNode(OpUnchanged, box.Args[1]), c)
+				r.subscript = box.Args[1]
 				return nil
 			}
 			if t.GetLevelBound(a.Args[0], c) <= TLCLevelState {
@@ -311,7 +311,19 @@ func (r *refinement) step(from, to *TLCStateMut, w *witnesses, allowStutter bool
 	// variable, for example <<h = 0, h>>. Next still enumerates freely.
 	same := r.extend(to)
 	copy(same.values[len(to.values):], from.values[len(to.values):])
-	ok, err := r.tool.IsValidTransition(r.unchanged, from, same)
+	// A state change can also change the kind of a component (e.g. a
+	// string sentinel and a tuple in MinMax). Comparing unlike kinds
+	// with TLC's ordinary equality can raise a type error. Distinct
+	// fingerprints rule out stuttering without such a comparison.
+	before, err := r.tool.Eval(r.subscript, a.Con, from, EmptyState, EvalClear, DoNotRecordCostModel)
+	if err != nil {
+		return err
+	}
+	after, err := r.tool.Eval(r.subscript, a.Con, same, nil, EvalClear, DoNotRecordCostModel)
+	if err != nil || before.FingerPrint(FP64New()) != after.FingerPrint(FP64New()) {
+		return err
+	}
+	ok, err := before.Equal(after)
 	if err != nil || !ok {
 		return err
 	}

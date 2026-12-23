@@ -10,6 +10,8 @@ import EE.History
 #print axioms EE.Runner.selected_iff
 #print axioms EE.compile_iff
 #print axioms EE.Layout.copy_hidden
+#print axioms EE.Layout.reuse
+#print axioms EE.compareSubscript_exact
 #print axioms EE.accept_partial
 #print axioms EE.Machine.execute
 #print axioms EE.Machine.Exec.unique

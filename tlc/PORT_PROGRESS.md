@@ -48,6 +48,35 @@ The guarded `^TestRefinement` selection passed 45 root tests in 8.228
 seconds and three `tlc` tests in 0.020 seconds. The single-seed replay
 command and `go vet -stdmethods=false ./...` passed on CPUs 0–7.
 
+Added the [offline oracle suite](test_vectors/ee_oracle/README.md) under
+the `ee_oracle` build tag. The user approved longer runs of the larger
+oracle models. Each TLC child has a 24-hour deadline. The routine test
+limits remain in force elsewhere. All 19 verdicts from `run.sh` matched,
+including the four mutants, the narrower EWD840 animation initialization
+and the ordinary reverse projection. The tests use local modules and the
+pinned FIFO sources. No Java workload ran.
+
+The tagged run passed all 34 cases in 5,160.211 seconds with no skips.
+The 15 Lamport and Merz checks include four snapshot pairs at the supplied
+two-reader, two-writer bounds. AfekSimplified to NewLinearSnapshot took
+3,306.11 seconds and NewLinearSnapshot to LinearSnapshot took 1,582.66
+seconds. Both also passed separate runs in 4,321.26 and 1,647.10 seconds.
+
+The MinMax models exposed an `UNCHANGED` comparison between a string and
+a tuple. The checker now rules out stuttering on different fingerprints
+and checks equality on a match. Investigating the queue models also
+exposed a lazy `LET` cache hit across different hidden assignments. The
+subset check now includes bound private slots. Three short CLI regressions
+cover the mixed subscript, a guard and an invariant. Profiling showed
+frequent operator lookups, so equal strings and ASCII hash prefixes avoid
+UTF-16 conversion.
+
+All 13 Lean modules passed replay, including new proofs about stuttering
+and cache hits. The guarded `^TestRefinement` root run passed 48 tests in
+7.183 seconds. The routine `tlc` suite passed 17,892 tests with 15 skips
+in 46.802 seconds. The tagged `go vet -stdmethods=false` check passed.
+All checks ran on CPUs 0–7.
+
 2026-10-08 SANY audit goal achieved; full normal workspace green:
 Full ./... run 53216 is terminal with status 0 and no failure events. Root
 passes in 1,552.199 seconds, TLC in 771.039 seconds, dedicated SANY in 2.419

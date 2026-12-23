@@ -96,6 +96,20 @@ entire subscript. Mapped components can still rule the candidate out.
 The ordinary `Next` branch continues to enumerate freely. See
 [`TestRefinementProperties`](../../tlc_refinement_test.go).
 
+[Callbacks](EE/Callbacks.lean) also models two decisions exercised by
+the [oracle cases](../test_vectors/ee_oracle/README.md).
+
+* `compareSubscript_exact` shows that a fingerprint mismatch rules out
+  stuttering, even when equality would fail on a string and a tuple.
+  Matching fingerprints require a successful equality check. This result
+  assumes equal values have equal fingerprints and allows collisions.
+* `Layout.cacheHit_assigned` shows that every bound private slot in a
+  cached state must be present and equal in the current state. For complete
+  hidden assignments, `Layout.reuse` then proves that a pure expression
+  gives the same result with the same concrete bindings. The proof assumes
+  that a definite value match implies equality. The evaluator remains
+  responsible for which bindings an expression reads in a partial state.
+
 ## Assumptions and limits
 
 * The proof starts after parsing, name resolution, level classification

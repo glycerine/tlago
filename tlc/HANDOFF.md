@@ -1,6 +1,6 @@
 # TLC Port Handoff
 
-Updated December 22, 2026 on branch `ee`.
+Updated December 22, 2026.
 
 The optional `-refinement` flag checks finite-state safety refinement with
 `\EE` during local breadth-first model checking. The [README](../README.md)
@@ -20,6 +20,13 @@ trace with a reachable history. The README explains seed selection and replay.
 
 For `UNCHANGED`, bind all private slots before evaluating any subscript
 component. Keep those slots free when generating `Next` successors.
+A lazy `LET` expression can depend on a hidden variable. Include private
+slots in cache comparisons for both current and primed states.
+
+The [offline oracle suite](test_vectors/ee_oracle/README.md) checks 19
+supplied verdicts and 15 additional Lamport and Merz refinements. Use
+`-tags=ee_oracle` and `-timeout=0` with the documented command. The user
+allows up to 24 hours per case for these larger checks.
 
 Alpha preparation: `make build`, `make test`, `make vet`, and `make dist` now
 provide the local build, guarded test, static-check, and native archive paths.
@@ -35,7 +42,7 @@ individual operations, inherited invariant/recovery flushing stays sequential,
 and final checks use initialized reader counts and close preparation executors.
 See `PORT_PROGRESS.md` for the review and validation.
 
-Current testing policy (user, October 18): tests longer than 10 seconds are
+Outside the oracle suite, tests longer than 10 seconds are
 forbidden. Preserve their bodies and use `t.Skip("test is too slow")`.
 The routine `tlc` suite must finish under two minutes. This overrides all older
 instructions below to execute full long bounds. The two sequential heap jobs

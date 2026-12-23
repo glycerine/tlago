@@ -22,7 +22,12 @@ func TestRefinementCLIProcess(t *testing.T) {
 
 func refinementCLI(t *testing.T, dir string, want int, args ...string) string {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(t.Context(), 6*time.Second)
+	return refinementCLIWithTimeout(t, 6*time.Second, dir, want, args...)
+}
+
+func refinementCLIWithTimeout(t *testing.T, timeout time.Duration, dir string, want int, args ...string) string {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), timeout)
 	defer cancel()
 	// The child runs in the generated model's directory. A test binary
 	// invoked by relative path must still be locatable from there.
@@ -34,6 +39,9 @@ func refinementCLI(t *testing.T, dir string, want int, args ...string) string {
 	cmd.Env = append(os.Environ(), "TLAGO_REFINEMENT_TEST=1")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
+	if ctx.Err() != nil {
+		t.Fatalf("tlago %v after %s: %v\n%s", args, timeout, ctx.Err(), out)
+	}
 	if cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != want || (want == 0 && err != nil) {
 		t.Fatalf("tlago %v returned %v, expected exit %d\n%s", args, err, want, out)
 	}
@@ -103,6 +111,8 @@ func TestRefinementProperties(t *testing.T) {
 		{"initial mismatch", `\EE h : (x = 1 /\ h = 0) /\ [][UNCHANGED h]_<<x,h>>`, violation, "violated by the initial state"},
 		{"empty initial domain", `\EE h : h \in {} /\ [][UNCHANGED h]_<<x,h>>`, violation, "violated by the initial state"},
 		{"keep later initial choice", `\EE h : h \in {0,1} /\ [][h = 1 /\ UNCHANGED h]_<<x,h>>`, 0, "Checking refinement Refines"},
+		{"LET guard sees later witness", `\EE h : LET Ready == (h = 1) IN h \in {0,1} /\ [][IF Ready THEN UNCHANGED h ELSE FALSE]_<<x,h>>`, 0, "Checking refinement Refines"},
+		{"LET invariant filters each witness", `\EE h : LET Ready == (h = 0) IN h \in {0,1} /\ [][h = 1 /\ UNCHANGED h]_<<x,h>> /\ []Ready`, violation, "State 2:"},
 		{"keep later next choice", `\EE h : h = 0 /\ [][(x' # x /\ (x = 0 \/ h = 1) /\ h' \in {0,1})]_<<x,h>>`, 0, "Checking refinement Refines"},
 		{"consistent choices across cycle", `\EE h : h = 0 /\ [][(x' # x /\ h = 0 /\ h' = IF x = 0 THEN 0 ELSE 1)]_<<x,h>>`, violation, "State 4:"},
 		{"multiple variables", `\EE a,b : (a = 0 /\ b = TRUE) /\ [][(a = x /\ b = (x = 0) /\ a' = x' /\ b' = ~b)]_<<x,a,b>>`, 0, "Checking refinement Refines"},
@@ -110,6 +120,7 @@ func TestRefinementProperties(t *testing.T) {
 		{"mapped stuttering", `\EE h : h = 0 /\ [][FALSE]_<<(x \in {0,1}),h>>`, 0, "Checking refinement Refines"},
 		{"stutter reads later hidden slot", `\EE h : h = 0 /\ [][FALSE]_<<h = 0,h>>`, 0, "Checking refinement Refines"},
 		{"stutter still checks mapped value", `\EE h : h = 0 /\ [][FALSE]_<<x = h,h>>`, violation, "State 2:"},
+		{"stutter changes kind", `\EE h : h = 0 /\ [][FALSE]_<<(IF x = 0 THEN "None" ELSE <<x>>),h>>`, violation, "State 2:"},
 		{"stutter through tuple operator", `\EE h : LET V(k) == <<(x \in {0,1}),k>> IN h = 0 /\ [][FALSE]_<<V(h)>>`, 0, "Checking refinement Refines"},
 		{"must change visible value", `\EE h : h = 0 /\ [][FALSE]_<<x,h>>`, violation, "State 2:"},
 		{"hidden closure between steps", `\EE h : h = 0 /\ [][(UNCHANGED x /\ h' = IF h = 0 THEN 1 ELSE 2) \/ (h = 2 /\ x' # x /\ h' = 0)]_<<x,h>>`, 0, "Checking refinement Refines"},

@@ -74,6 +74,11 @@ func javaStringConcat(left, right string) string {
 }
 
 func javaStringEqual(left, right string) bool {
+	// Most intern table probes find the identical spelling. Keep the
+	// code-unit comparison for different encodings of the same string.
+	if left == right {
+		return true
+	}
 	leftUnits, rightUnits := javaStringUTF16(left), javaStringUTF16(right)
 	if len(leftUnits) != len(rightUnits) {
 		return false
@@ -88,6 +93,12 @@ func javaStringEqual(left, right string) bool {
 
 func javaFormatStringHash(text string) int32 {
 	var hash int32
+	// Operator names are predominantly ASCII, where every byte is
+	// already a single UTF-16 unit.
+	for len(text) != 0 && text[0] < utf8.RuneSelf {
+		hash = 31*hash + int32(text[0])
+		text = text[1:]
+	}
 	for _, unit := range javaStringUTF16(text) {
 		hash = 31*hash + int32(unit)
 	}

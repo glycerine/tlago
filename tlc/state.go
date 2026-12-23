@@ -1394,9 +1394,28 @@ func TLCStateIsSubset(s1 *TLCStateMut, s2 *TLCStateMut) (result PartialBoolean) 
 			panic(failure)
 		}
 	}()
-	// Java's enhanced for loop captures the declaration array on entry.
+	// A lazy expression can close over a temporal existential. Its
+	// private slots follow the root declarations and are deliberately
+	// absent from the global variable table. Compare assigned slots in
+	// the cached state before reusing a result for another witness.
 	variables, declarations := stateVariables, stateVariableDeclarations
-	for i := 0; i < stateVariableCount(variables, declarations); i++ {
+	count := stateVariableCount(variables, declarations)
+	for i := count; i < len(s2.values); i++ {
+		val := s2.values[i]
+		if isNil(val) {
+			continue
+		}
+		if s1 == nil || i >= len(s1.values) || isNil(s1.values[i]) {
+			return PartialNo
+		}
+		if s1.values[i] != val {
+			equal, err := s1.values[i].Equal(val)
+			if err != nil || !equal {
+				return PartialNo
+			}
+		}
+	}
+	for i := 0; i < count; i++ {
 		key := stateVariableNameAt(variables, declarations, i)
 		val2 := s2.Lookup(key)
 		if isNil(val2) {

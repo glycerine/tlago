@@ -4,6 +4,54 @@ namespace EE
 
 variable {C H V A : Type} {src : Source C H V}
 
+/-- In TLCStateIsSubset a missing cached slot needs no comparison. An
+assigned slot needs a definite match in the current state. The ordinary
+concrete part and the primed state are checked independently. -/
+def Layout.cacheHit (l : Layout H V) (matchesValue : V → V → Bool)
+    (current cached : Nat → Option V) : Bool :=
+  (List.range l.count).all fun i =>
+    match cached i, current i with
+    | none, _ => true
+    | some v, some w => matchesValue w v
+    | some _, none => false
+
+theorem Layout.cacheHit_assigned (l : Layout H V) {matchesValue : V → V → Bool}
+    (sound : ∀ x y, matchesValue x y = true → x = y)
+    {current cached : Nat → Option V} (hit : l.cacheHit matchesValue current cached = true)
+    {i : Nat} (hi : i < l.count) {v : V} (assigned : cached i = some v) :
+    current i = some v := by
+  have m := List.all_eq_true.mp hit i (List.mem_range.mpr hi)
+  cases e : current i with
+  | none => simp [assigned,e] at m
+  | some w =>
+    simp [assigned,e] at m
+    exact congrArg some (sound w v m)
+
+/-- With the same concrete bindings a cache hit on a complete witness
+preserves any pure LET expression, including guards and invariants. -/
+theorem Layout.reuse (l : Layout H V) {matchesValue : V → V → Bool}
+    (sound : ∀ x y, matchesValue x y = true → x = y) {h k : H}
+    (hit : l.cacheHit matchesValue (some ∘ l.value h) (some ∘ l.value k) = true)
+    (expr : H → A) : expr h = expr k := by
+  apply congrArg expr
+  exact l.ext fun i hi =>
+    Option.some.inj (l.cacheHit_assigned sound hit hi (v := l.value k i) rfl)
+
+/-- TLC equality may fail on mixed kinds. Distinct fingerprints suffice
+to reject a stutter. Matching fingerprints still require equality. -/
+def compareSubscript (fp : V → UInt64) (eq : V → V → Option Bool) (x y : V) :=
+  if fp x = fp y then eq x y else some false
+
+theorem compareSubscript_exact (fp : V → UInt64) (eq : V → V → Option Bool)
+    (sound : ∀ x y b, eq x y = some b → (b = true ↔ x = y)) {x y : V} {b : Bool}
+    (returned : compareSubscript fp eq x y = some b) : b = true ↔ x = y := by
+  unfold compareSubscript at returned
+  split at returned
+  · exact sound x y b returned
+  · rename_i different
+    have ne : x ≠ y := fun h => different (congrArg fp h)
+    simp_all
+
 /-- Boundary with the existing TLC evaluator. Only ordinary Init, plain
 Next, and evaluation of a *fully bound* subscript are primitives here.
 In particular, the generator contract for [Next]_vars is derived below. -/
