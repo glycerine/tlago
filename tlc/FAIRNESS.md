@@ -1,12 +1,18 @@
 # Fairness under `\EE`: specification
 
-**Status:** proposed. **Baseline:** tlago commit `a50bc4f`, `tlc/refinement.go`.
+**Implementation update.** The Go checker supports `WF` and `SF` on both
+sides under `-refinement`. The [Lean proof](lean_proof/README.md#complete-fair-cycle-search)
+covers both branches of the fair-cycle search on the finite product graph.
+Go records exact strong-fairness enable sets and prunes components in place
+of guessing commitments. The proposal and original measurements below
+describe the baseline at `a50bc4f`. See [the progress log](PORT_PROGRESS.md)
+for the subsequent test runs and limits.
 
 This document says what `-refinement` must do when either side of a hidden refinement has a fairness condition, gives a complete algorithm for finite models, and lists the tests that decide whether an implementation is correct.
 
 "Must" marks a requirement. Requirements are numbered R1 to R13.
 
-## 1. Where tlago stands
+## 1. Baseline behavior
 
 tlago refuses fairness under `-refinement` on both sides:
 
@@ -252,7 +258,7 @@ Among 6,000 random systems, the wrong checkers were exposed this often:
 
 Random testing alone is weak at catching strong-fairness bugs. Keep cases 4b and 7b.
 
-## 7. Limits of this evidence
+## 7. Limits of the original evidence
 
 - The complete algorithm has a reference implementation and random testing behind it. Its correctness argument above is a sketch, not a machine-checked proof.
 - The oracle reads `ENABLED` from the dumped graph, so it does not itself follow R6. Only the snapshot model has a constraint, and there it matters. The lasso printed for the violated case stops at a state where the constraint pruned an enabled `DoWr`, so that lasso is not a genuine counterexample. The verdict is still right: a reader that begins and then stutters forever, with the writer idle, satisfies the weakened implementation and violates `WF(EndOp(r1))` or `WF(DoOp(r1))`. A correct implementation must print a lasso of this kind. The "holds" verdict is unaffected, because missing edges only add implementation behaviors to check.

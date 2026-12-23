@@ -1,3 +1,4 @@
+import EE.Verdict
 import EE.Fairness
 import EE.Loops
 import EE.Runner
@@ -26,3 +27,26 @@ import EE.History
 #print axioms EE.Fairness.noPatchwork
 #print axioms EE.Fairness.Profile.compose_exact
 #print axioms EE.Fairness.pruneStrong
+
+#print axioms EE.Cycles.homogeneous
+#print axioms EE.Cycles.blocking
+#print axioms EE.Cycles.check_exact
+#print axioms EE.Cycles.Search.execute
+#print axioms EE.Cycles.Search.correct
+#print axioms EE.Cycles.Product.repeat_bad
+#print axioms EE.Cycles.Product.find_bad
+#print axioms EE.Cycles.Product.complete
+#print axioms EE.Cycles.Input.complete
+#print axioms EE.Cycles.closure_exact
+#print axioms EE.Cycles.Events.correct
+#print axioms EE.Cycles.Unique.correct
+#print axioms EE.Cycles.Closure.loop
+#print axioms EE.Cycles.Closure.profile_exact
+#print axioms EE.Cycles.Table.compare
+#print axioms EE.Cycles.Table.complete
+#print axioms EE.Cycles.Input.starts
+#print axioms EE.Cycles.Actions.encoding
+#print axioms EE.Cycles.Model.continuous
+#print axioms EE.Cycles.Model.singleton
+#print axioms EE.Cycles.Model.complete
+#print axioms EE.Cycles.Model.violation

@@ -1,11 +1,16 @@
 # A Lean 4 proof for TLC temporal hiding
 
-This project models the finite-state safety checker in
-[refinement.go](../refinement.go). Its main result is
-[`EE.Runner.run_correct`](EE/Runner.lean). For an accepted `-refinement`
-safety configuration and a complete concrete exploration, the executable Lean search
-returns success **if and only if every selected property holds on every
-concrete behavior**. Each property may have its own hidden variables.
+This project proves two results about finite-state temporal hiding.
+
+* [`EE.Cycles.Model.complete`](EE/Verdict.lean) proves the [complete fair-cycle
+  search](#complete-fair-cycle-search) correct for both the general profile
+  algorithm and the singleton shortcut. [`Model.violation`](EE/Verdict.lean)
+  states the counterexample direction explicitly.
+* The safety proof models [refinement.go](../refinement.go). Its main result is
+  [`EE.Runner.run_correct`](EE/Runner.lean). For an accepted safety
+  configuration and a complete concrete exploration, the executable Lean
+  search succeeds exactly when every selected property holds on every
+  concrete behavior. Each property may have its own hidden variables.
 
 The proof is about a hand-written model of the implementation. The
 [assumptions](#assumptions-and-limits) describe what the Go code and TLC
@@ -36,7 +41,7 @@ prefix `<<0>>, <<0,1>>, <<1,2>>` when `foo` stops alternating. These are
 the two cases in Go's `TestRefinementHistory`. The example uses small
 injective state numbers in place of TLC's fingerprint algorithm.
 
-## What success means
+## Safety search
 
 [Property.Holds](EE/Runner.lean) quantifies over infinite streams. A
 concrete behavior `x` starts in the admitted initial set. Each step is an
@@ -110,7 +115,87 @@ the [oracle cases](../test_vectors/ee_oracle/README.md).
   that a definite value match implies equality. The evaluator remains
   responsible for which bindings an expression reads in a partial state.
 
-## Separate fairness results
+## Complete fair-cycle search
+
+The main statement in [Verdict.lean](EE/Verdict.lean) is
+
+```lean
+theorem complete (fast : Option (Unique m.events)) :
+    m.rejects fast = false ↔ m.refinement
+```
+
+The left side runs the modeled decision procedure. `none` selects the
+general search. A singleton certificate selects the fast path. The right
+side quantifies over **all infinite walks from initial vertices** that
+satisfy implementation fairness. Each needs one infinite stream of joint
+hidden assignments and strictly increasing cuts. Every expanded step
+must be legal and the same stream must satisfy all abstract fairness
+conditions. The first step of each block advances the implementation.
+The rest hold its destination fixed. Initial hidden closure is already
+included in the initial witness sets.
+
+### Proof outline
+
+1. [Verdict](EE/Verdict.lean) proves the event encoding equivalent to
+   `WF` and `SF`. [Expansion](EE/Expansion.lean) and [Blocks](EE/Blocks.lean)
+   prove that grouping a run into finite intervals preserves recurrence
+   and that the intervals can be stitched back together. [Initial](EE/Initial.lean)
+   justifies checking cycles at every reachable vertex.
+2. [Closure](EE/Closure.lean) proves termination and exactness of a worklist
+   for silent steps. [Silent](EE/Silent.lean) handles the extra destination
+   stutter permitted by Go's profile composition. Any strong condition it
+   enables is also enabled on the next outgoing step.
+3. [Components](EE/Components.lean) builds a single closed tour in an
+   accepting component. For each needed mark it takes an actual path that
+   supplies it and returns to a common vertex. [Prune](EE/Prune.lean) proves
+   every fair tour survives strong-fairness pruning. Each unsuccessful
+   nonempty round deletes an entry. [Tours](EE/Tours.lean) connects tours
+   and infinite fair walks.
+4. [Ramsey](EE/Ramsey.lean) proves a finite-color subsequence theorem.
+   [Product](EE/Product.lean) uses it to cut an arbitrary violating walk
+   at its lowest recurrent vertex. The intervening intervals have identical
+   concrete marks and hidden path relations. If one interval admitted a
+   fair tour, the tour would furnish a hidden run over all intervals.
+   Conversely, repeating a rejected interval produces a fair counterexample.
+   This proves the reduction to lassos without assuming it as an axiom.
+5. [Antichain](EE/Antichain.lean) models dequeue, skip, early failure,
+   deletion of dominated entries and insertion. A push strictly reduces
+   the finite set of uncovered summaries, even when it deletes older entries.
+   [ProfileSearch](EE/ProfileSearch.lean) verifies dominance, SCC and rank
+   restrictions, and coverage of all candidate paths.
+6. [SummarySearch](EE/SummarySearch.lean) proves that storing only joined
+   marks gives the same result as tracking exact paths. Each key fixes
+   **both hidden endpoints and the exact set of enabled strong conditions**.
+   A mark need only be realizable on one path for that key. Different
+   alternatives can be used on different laps of one connected tour.
+   This is why taking turns across disconnected witnesses cannot prove
+   Case 3.
+7. [Singleton](EE/Singleton.lean) proves that the filtered graph for a
+   missed abstract condition captures precisely a violating suffix. For
+   strong fairness a fresh bit requires infinitely many enables.
+
+### Interface to Go
+
+The model begins at the input to `checkFairWitnesses` in
+[refinement_profile.go](../refinement_profile.go). Its [`Input`](EE/Expansion.lean)
+and [`Model`](EE/Verdict.lean) contracts require finite domains, reachable
+product vertices, complete direct transitions and correct action and
+enabledness labels. Every target witness must have a predecessor on each
+incoming edge, allowing a finite silent tail. Each member may stutter.
+The proof uses these facts to extend a suffix witness backward through
+the stem. The contracts do not assume fairness, a lasso bound, or the
+correctness of any verdict.
+
+The fair search is a mathematical Lean model using classical decisions on
+finite relations. The worklists have well-founded termination proofs.
+The model uses mutual reachability for SCC membership, batches profile
+updates, and abstracts away enumeration order, map and bit layouts,
+and trace printing. It does not certify Tarjan's Go implementation,
+the handoff from TLC's evaluator to the marked graph, or the compiled binary.
+The statement concerns completed searches within the supported resource
+limits. It does not turn a timeout into a verdict.
+
+## Supporting fairness results
 
 [Fairness.lean](EE/Fairness.lean) adds six results to the safety model.
 
@@ -130,10 +215,8 @@ the [oracle cases](../test_vectors/ee_oracle/README.md).
   out of a state required by every toggle cannot be weakly fair on an
   infinitely toggling run.
 
-`Runner.allowed` describes the original safety fragment. The separate
-theorems assume the given enabledness and action events. They do not
-verify the Go SCC implementation, lasso enumeration, dominance pruning,
-or the full reduction from arbitrary infinite behaviors to profiles.
+`Runner.allowed` describes the original safety fragment. The fairness
+theorems use the separate input contracts above.
 
 ## Assumptions and limits
 
@@ -160,6 +243,5 @@ or the full reduction from arbitrary infinite behaviors to profiles.
   evaluator exceptions are outside those theorems. The model abstracts
   diagnostic formatting, CLI parsing, Go memory management and scheduling.
   It does not mechanically translate or certify the Go source or binary.
-* The end-to-end proof covers the finite-state safety fragment. The
-  project makes no claim about unrestricted temporal quantification or
-  Java TLC parity.
+* The two proofs have separate entry points. The project makes no claim
+  about unrestricted temporal quantification or Java TLC parity.

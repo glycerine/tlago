@@ -17,9 +17,11 @@ found reproducible coverage differences. Run
 `taskset -c 0-7 python3 scripts/compare-tlc.py` to see the outstanding diffs.
 Keep same-named trace constants bound to their own module declarations.
 
-The [Lean 4 proof](lean_proof/README.md) covers the finite-state safety
-algorithm and selected fairness results. End-to-end verification of the
-fair cycle search remains open. Run
+The [Lean 4 proof](lean_proof/README.md) covers the safety algorithm
+and both fair-cycle search branches. [`EE.Cycles.Model.complete`](lean_proof/EE/Verdict.lean)
+starts from the finite reachable product graph with correctly labeled
+direct transitions. It proves the verdict against infinite-stream semantics.
+Run
 `taskset -c 0-7 ./tlc/lean_proof/check.sh` from the repository root.
 
 The [randomized history tests](../tlc_refinement_random_test.go) check both

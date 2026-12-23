@@ -33,8 +33,27 @@ with the required slow-test skip. Neither has a verified verdict here.
 
 The Lean build and module replay passed. Separate theorems cover the
 implementation prefix criterion, machine closure, recurring marks,
-strong fairness pruning, profile composition and Case 3. Verification
-of the complete fair cycle search remains open.
+strong fairness pruning, profile composition and Case 3.
+
+### Complete fair-cycle search proof
+
+Added [`EE.Cycles.Model.complete` and `Model.violation`](lean_proof/EE/Verdict.lean)
+for both search branches. The theorem starts with the finite reachable
+product graph and correctly labeled direct transitions. It relates the
+modeled verdict to all fair implementation behaviors from initial vertices
+and a single hidden stream with a finite number of inserted steps at each
+position. The reduction to repeated cycles is proved by finite coloring.
+The proof also covers silent closure, joining marks by endpoint and exact
+strong-enable set, SCC pruning, termination of the dominance worklist,
+and the singleton shortcut.
+
+On CPUs 0–7 a clean Lean 4.36.0 build completed all 64 jobs.
+`./tlc/lean_proof/check.sh` replayed 30 modules. Both verdict theorems
+use only `propext`, `Classical.choice` and `Quot.sound`. The guarded
+`^TestRefinement(Fair.*|ImplementationFairness)$` selection reported
+69 passes in 5.571 seconds. No Go change was needed.
+The [proof guide](lean_proof/README.md#complete-fair-cycle-search) details
+the boundary between the mathematical search and TLC's Go implementation.
 
 ### Safety refinement
 

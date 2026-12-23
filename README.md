@@ -154,13 +154,13 @@ See [the fairness specification](tlc/FAIRNESS.md) and
 [the executable cases](tlc_refinement_fair_test.go). The latter include
 Case 3 and an independent closed-walk check of 24 generated abstractions.
 
-The [Lean 4 proof](tlc/lean_proof/README.md) establishes termination,
-soundness and completeness for an executable model of the safety checker.
-It assumes complete graph recording, correct TLC evaluation and
-collision-free fingerprints on the finite domains being checked.
-Separate results cover implementation fairness, cycle marks, strong
-fairness pruning, profile composition and Case 3. The complete fair
-cycle search remains outside the end-to-end proof.
+The [Lean 4 project](tlc/lean_proof/README.md) proves correctness of the
+safety search and the [complete fair-cycle search](tlc/lean_proof/EE/Verdict.lean).
+For the finite product graph supplied by the safety phase, both the general
+search and the singleton shortcut accept exactly when each fair implementation
+behavior admits one fair hidden run. These are proofs of mathematical models.
+They assume complete graph recording, correct TLC evaluation and collision-free
+fingerprints on the checked domains.
 
 ## Commands
 
