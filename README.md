@@ -1,10 +1,10 @@
 # tlago
 
 `tlago` parses TLA+ modules, checks their semantics with the Go port of SANY,
-and runs the TLC model checker. The executable includes the standard modules
+and runs the Go port of the TLC model checker. The executable includes the standard modules
 and bundled CommunityModules. Ordinary model checking runs without Java.
 
-Go and Java TLC agree on all the specs.
+The Go and Java TLC agree on all the specs.
 
 tlago supports exhaustive checking, simulation, liveness, counterexample
 traces, checkpoint recovery, and distributed execution.
