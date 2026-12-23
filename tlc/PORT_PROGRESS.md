@@ -2,6 +2,46 @@
 
 ## December 22, 2026
 
+### Model-checking verdict comparison
+
+Added `--verdicts` to [compare-tlc.py](../scripts/compare-tlc.py) and a
+[manifest](test_vectors/verdicts.tsv) of 377 existing short BFS invocations.
+The [parity audit](PARITY.md#model-checking-verdicts) defines the denominator
+and the reproduction command. Java and Go agreed on 284 verdicts and on
+the remaining 93 cases under their separate criteria. All 331 available
+state-count triples matched.
+
+Replaying the comparison against the original outputs detected four extra
+Go postcondition failures after temporal violations, plus a false assumption
+in `TLCSet`. On `OneBitMutexNoSymmetry`, Java assigned tokens 1 and 2 to
+`A` and `B`. Go had already interned the environment and other startup
+strings. A fresh table restored the state fingerprints and the loop back
+to state 4. Bind debugger and EXCEPT placeholders lazily, build the IOEnv
+record from the startup snapshot in the active table, and rebind SANY
+operator names before constructing a new context. A combined CLI and
+built-in initialization run caught stale name identities after table reset.
+Local builds now give `TLCGet("revision")` a development tag when the
+commit count is zero and no revision override is present.
+
+The original cyclic-redefinition models enable
+`tlc2.tool.impl.SpecProcessor.allowCyclicRedefinitions`. An initial run
+without that setting also exposed a fatal native stack overflow. When a
+configuration override reaches its own definition without the substitution
+setting, Go now checks for 8,192 stack frames during expansion and raises
+the port's catchable stack error. This is a native safety limit. Java's
+exact overflow depth depends on the JVM. With the setting absent, the
+six existing inputs returned the same statuses as Java (75 for Init, 12
+for Instance and 255 for the other four). These diagnostic runs are
+outside the manifest. With the original setting, all six verdicts matched.
+
+The separate coverage audit still reports its four known differences
+and identical EWD998 trace files. Two complete verdict runs produced
+byte-identical JSONL reports. On CPUs 0–7 the final guarded `tlc` suite
+reported 17,892 passes and 15 skips in 43.918 seconds. The focused root
+selection covering CLI, SANY contexts, model regressions and refinement
+reported 176 passes in 24.055 seconds. `go vet -stdmethods=false ./...`
+passed.
+
 ### Distributed checkpoint races
 
 Reproduced all 13 warnings in `tlc/log.race` with the two affected tests.

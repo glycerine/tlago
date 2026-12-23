@@ -489,6 +489,11 @@ func writeDiagnostics(w io.Writer, diags Diagnostics) {
 }
 
 func runModelCheck(args []string, stdout, stderr io.Writer) int {
+	// Start a fresh TLC token space before reading the configuration. SANY
+	// package initialization and earlier CLI calls may already have interned
+	// names. Their IDs would shift model fingerprints and change which
+	// counterexample a postcondition observes.
+	tlcruntime.UniqueStringInitialize()
 	restoreStreams := tlcruntime.ToolIOSetSystemStreams(stdout, stderr)
 	defer restoreStreams()
 	tlcArgs, loadOpts, err := extractTLCLoadOptions(args)

@@ -1,9 +1,12 @@
 package tlc
 
-import "fmt"
+import (
+	"fmt"
+	"runtime"
+)
 
 // Java ToolGlobals.EXCEPT_AT is one shared Context key, compared by identity.
-var exceptAtSymbol = NewSymbolNode("@")
+var exceptAtSymbol = &SymbolNode{Name: deferredUniqueString("@")}
 
 type toolEvalArgs struct {
 	con     *Context
@@ -743,6 +746,14 @@ func (t *Tool) GetOpContext(opDef *OpDefNode, args []SemanticNode, c *Context, c
 	}
 	if opDef == nil || args == nil {
 		panic(NewNullPointerException())
+	}
+	if opDef.cyclicOverride {
+		// The JVM reports a catchable StackOverflowError. A Go stack
+		// overflow kills the process, so leave room for TLC's error path.
+		var pc [1]uintptr
+		if runtime.Callers(8192, pc[:]) != 0 {
+			return nil, NewStackOverflowError()
+		}
 	}
 	formals := opDef.GetParams()
 	c1 := c

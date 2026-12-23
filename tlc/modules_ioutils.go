@@ -9,7 +9,11 @@ import (
 	"strings"
 )
 
-var ioUtilsEnvSnapshot = ioUtilsBuildEnv()
+// Keep the startup environment, but don't intern it at package load. Model
+// value fingerprints (and thus liveness traversal order) depend on token IDs.
+var ioUtilsEnvSnapshot = os.Environ()
+var ioUtilsEnvInterning classInterning
+var ioUtilsEnvValue Value
 
 func IOUtilsIOSerialize(value Value, absolutePath *StringValue, compress *BoolValue) (result Value, err error) {
 	if absolutePath == nil {
@@ -133,11 +137,14 @@ func IOUtilsDeserialize(src Value, options Value) (Value, error) {
 }
 
 func IOUtilsIOEnv() Value {
-	return ioUtilsEnvSnapshot
+	ioUtilsEnvInterning.ensure(func() {
+		ioUtilsEnvValue = ioUtilsBuildEnv()
+	})
+	return ioUtilsEnvValue
 }
 
 func ioUtilsBuildEnv() Value {
-	env := os.Environ()
+	env := append([]string(nil), ioUtilsEnvSnapshot...)
 	sort.Strings(env)
 	names := make([]*UniqueString, 0, len(env))
 	values := make([]Value, 0, len(env))

@@ -2,10 +2,104 @@
 
 December 22, 2026
 
-**Full parity has not been reached.** Four single-worker checks gave the
-same model-checking verdict and state counts but different coverage reports.
-The difference is visible from the command line even when the corresponding
-Java and Go regression tests both pass.
+**Go and Java TLC agreed on 284 of 284 model-checking verdicts** across
+220 fixture directories. This establishes agreement on the listed single-worker
+runs. Full parity remains open, including four coverage differences below.
+
+## Model-checking verdicts
+
+Run from the repository root with Go, Java 21 and Python 3.9 or later.
+
+```sh
+taskset -c 0-7 python3 scripts/compare-tlc.py --verdicts
+```
+
+The [manifest](test_vectors/verdicts.tsv) lists 377 distinct commands across
+304 fixture directories. Each case names an existing Go translation of a
+Java test. The selection covers short local breadth-first checks with known
+inputs, including 100 legacy suite commands. It excludes simulation, DFID,
+multi-worker and distributed execution, custom Java test overrides, generated
+trace rechecks, the Go-only `\EE` extension and long workloads. The selection
+is a regression corpus, with no claim of statistical sampling or completeness.
+
+| Primary outcome | Java and Go matches |
+| --- | ---: |
+| Success with distinct states and an empty queue | 194 |
+| Invariant violation in an initial state | 8 |
+| Invariant violation during exploration | 18 |
+| Initial property violation | 2 |
+| Action property violation | 5 |
+| Temporal property violation | 47 |
+| Deadlock | 2 |
+| Failed assertion | 2 |
+| Failed postcondition | 2 |
+| Unwitnessed `_POSSIBLE` predicate | 4 |
+| **Verdicts** | **284** |
+
+The denominator excludes 93 additional comparisons. All 32 zero-state
+successes matched. [TLCSet](test_vectors/models/TLCSet/TLCSet.tla) explicitly
+requests termination and succeeded with one state queued on each side.
+The other 60 checks ended in parsing, configuration, evaluation or other
+errors. Matching errors earn no verdict credit. For example, exit 10 can
+mean an assumption failed to evaluate. The six such cases are counted
+among the 60 errors. The harness checks those exits and error presence
+without claiming equivalent diagnostics.
+
+### What the comparison checks
+
+The [runner](../scripts/compare-tlc.py) verifies the bundled Java revision
+`8f4bc8b73ad1202774a6bf70143436f8ba50aab0` and builds Go from the working
+tree. Each side gets a private copy of the original fixture, one worker,
+seed 1, fingerprint polynomial 0, no periodic checkpoint, and no automatic
+trace exploration. As in the model test harness, `-deadlock` disables
+deadlock checking where specified. The [comparison code](../scripts/tlc_verdicts.py)
+applies the test settings for cyclic overrides, action composition, partial
+liveness checks and the serialized string input. `TLCSet` reads coverage
+from the model, so that invocation enables coverage.
+
+The manifest pins each Java exit, the ordered verdict message codes and
+the case's membership in the denominator. Both CLIs must start BFS and
+finish. The comparison checks the exit and all verdict messages, including
+the failed property name, the assertion text and any subsequent postcondition
+failure. It normalizes the timestamp in generated command-line invariant
+names. The four `AssertError` fixtures that compare literal error text use
+plain output because `-tool` changes the text they inspect. All four require
+an explicit success message and final statistics.
+
+The command fails on a changed baseline, disagreement, missing result or
+nine-second per-process timeout. State counts are independent diagnostics.
+All 331 pairs reporting final statistics agreed on generated, distinct and
+queued states. Equal counts alone cannot establish equality of reachable
+state sets. Counterexample bytes, coverage rows and runtime-specific
+diagnostics are outside this verdict check.
+
+The default report is `.cache/tlc-verdicts.jsonl`. Each line identifies the
+case and arguments, with both results or a failure. Use repeatable `--case`
+arguments and a separate report to investigate individual models.
+
+```sh
+taskset -c 0-7 python3 scripts/compare-tlc.py --verdicts \
+  --case TestJavaLivenessOneBitMutexNoSymmetry --case TestJavaTLCSet \
+  --report .cache/tlc-verdicts-focused.jsonl
+```
+
+### Disagreements found and fixed
+
+* `OneBitMutexNoSymmetry`, `BlockingQueuePoisonApple`, `MCEWD687a` and
+  `Prisoners` returned exit 13 on both sides. Only Go also failed a
+  postcondition inspecting the counterexample. Interning names before
+  the model values changed state fingerprints and cycle selection. The
+  CLI starts each check with a fresh table, and SANY rebinds built-in
+  names when it builds the context.
+* With coverage enabled, Java succeeded on `TLCSet` while Go returned 10.
+  A native Git hash with a zero release commit count violated the model's
+  revision assumption. Local builds now expose the development tag to
+  `TLCGet("revision")` when the count is zero and no revision was supplied.
+  The CLI banner still identifies the native build.
+
+This evidence comes from running the two executables. The [Lean proofs](lean_proof/README.md)
+cover the refinement algorithms. They do not prove equivalence of the Java
+and Go evaluators or model checkers.
 
 ## Reproduce the differences
 

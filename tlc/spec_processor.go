@@ -1112,10 +1112,15 @@ func (p *SpecProcessor) applyConfigOverrides(tool *Tool) {
 					p.addConfigError(ECTLCConfigWrongSubstitutionNumberOfArgs, lhs, rhs)
 					continue
 				}
-				if enabled, _ := tlcLookupSystemProperty("tlc2.tool.impl.SpecProcessor.allowCyclicRedefinitions"); javaBooleanProperty(enabled) && SemanticIsDefinedWith(rhsDef, lhsDef) {
-					SemanticSubstituteFor(p.rootSemanticNodes(), rhsDef, lhsDef)
-					p.putConfigDefinition(lhs, rhsVal, nil)
-					continue
+				if SemanticIsDefinedWith(rhsDef, lhsDef) {
+					if enabled, _ := tlcLookupSystemProperty("tlc2.tool.impl.SpecProcessor.allowCyclicRedefinitions"); javaBooleanProperty(enabled) {
+						SemanticSubstituteFor(p.rootSemanticNodes(), rhsDef, lhsDef)
+						p.putConfigDefinition(lhs, rhsVal, nil)
+						continue
+					}
+					// A guarded reference might never be evaluated. Check stack
+					// exhaustion only if the replacement is actually expanded.
+					rhsDef.cyclicOverride = true
 				}
 			}
 			lhsDef.SetToolObjectAt(p.ownedToolID(), rhsVal)

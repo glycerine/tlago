@@ -13,8 +13,11 @@ endpoints on cycles. Keep the Case 3 regression in
 of marks from incompatible runs.
 
 This is a tlago extension. The [Java TLC comparison](PARITY.md)
-found reproducible coverage differences. Run
-`taskset -c 0-7 python3 scripts/compare-tlc.py` to see the outstanding diffs.
+tracks ordinary single-worker verdicts separately. Run
+`taskset -c 0-7 python3 scripts/compare-tlc.py --verdicts` for the
+284 verdicts and 93 additional cases. Omit `--verdicts` to see the
+outstanding coverage differences. Intern model values before SANY's
+built-in names. Token IDs affect which cycle a postcondition sees.
 Keep same-named trace constants bound to their own module declarations.
 
 The [Lean 4 proof](lean_proof/README.md) covers the safety algorithm

@@ -450,6 +450,14 @@ func tlcSpecRecord(tool *Tool) Value {
 func tlcRevisionRecord() Value {
 	ensureTLCGetSetUniqueStrings()
 	buildDate := TLCBuildDate().UTC()
+	commits := TLCScmCommits()
+	tag := TLCRevisionOrDev()
+	// Go embeds a repository hash even in a local build without release
+	// metadata. TLCGet pairs a missing commit count with the development tag.
+	// Keep explicit build overrides and the CLI's native revision intact.
+	if commits == 0 && os.Getenv("TLAGO_REVISION") == "" {
+		tag = "development"
+	}
 	names := []*UniqueString{
 		tlcGetCount,
 		tlcRevTimestamp,
@@ -458,10 +466,10 @@ func tlcRevisionRecord() Value {
 		tlcRevCalver,
 	}
 	values := []Value{
-		NewIntValue(int32(TLCScmCommits())),
+		NewIntValue(int32(commits)),
 		NewIntValue(int32(buildDate.Unix())),
 		NewStringValue(javaRevisionDate(buildDate)),
-		NewStringValue(TLCRevisionOrDev()),
+		NewStringValue(tag),
 		NewStringValue(TLCVersionNumber()),
 	}
 	return NewRecordValue(names, values, false)

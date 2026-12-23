@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare existing TLC regression models with the repository's pinned Java jar."""
 
+import argparse
 import difflib
 import os
 from pathlib import Path
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 JAR = ROOT / "test_vectors/java-sany/tla2tools.jar"
 MODELS = ROOT / "tlc/test_vectors/models"
 REVISION = "8f4bc8b73ad1202774a6bf70143436f8ba50aab0"
-COMMON = ["-workers", "1", "-seed", "1", "-fp", "0", "-checkpoint", "0", "-deadlock"]
+COMMON = ["-workers", "1", "-seed", "1", "-fp", "0", "-checkpoint", "0"]
 COVERAGE = {
     "LegacySuiteTest4": "test4",
     "LegacySuiteTest46": "test46",
@@ -27,7 +28,7 @@ COVERAGE = {
 
 def run(command, directory, args, expected):
     proc = subprocess.run(
-        [*command, *COMMON, *args], cwd=directory, timeout=9,
+        [*command, *COMMON, "-deadlock", *args], cwd=directory, timeout=9,
         env=dict(os.environ, CLASSPATH=str(JAR.with_name("CommunityModules.jar"))),
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
     )
@@ -67,6 +68,13 @@ def traces(command, directory):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verdicts", action="store_true", help="compare the bounded BFS corpus")
+    parser.add_argument("--case", action="append", default=[], help="limit verdicts to a manifest case (repeatable)")
+    parser.add_argument("--report", type=Path, help="write per-case JSON lines for --verdicts")
+    args = parser.parse_args()
+    if (args.case or args.report) and not args.verdicts:
+        parser.error("--case and --report require --verdicts")
     with zipfile.ZipFile(JAR) as jar:
         manifest = jar.read("META-INF/MANIFEST.MF").decode().splitlines()
         if f"X-Git-Revision: {REVISION}" not in manifest:
@@ -76,6 +84,10 @@ def main():
         binary = Path(temp) / "tlago"
         subprocess.run(["go", "build", "-p", "8", "-o", binary, "./cmd/tlago"], cwd=ROOT, check=True)
         commands = {"Java": ["java", "-cp", JAR, "tlc2.TLC"], "Go": [binary]}
+        if args.verdicts:
+            from tlc_verdicts import check_verdicts
+            return check_verdicts(commands, COMMON, MODELS, JAR.with_name("CommunityModules.jar"),
+                                  args.case, args.report or ROOT / ".cache/tlc-verdicts.jsonl")
         for fixture in [*COVERAGE, "EWD998"]:
             try:
                 results = {}

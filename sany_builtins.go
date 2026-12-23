@@ -255,6 +255,14 @@ func sanyGlobalInitialContext(reinitialize bool) *sanyContext {
 }
 
 func sanyResetInitialContexts() {
+	// A fresh TLC run can replace the intern table after package startup.
+	// Keep the live metadata and the context symbols on the same name
+	// objects, with built-in names interned before their formal parameters.
+	for _, property := range SanyBuiltinOperatorProperties {
+		if name := tlc.UniqueStringOf(property.Name.String()); property.Name != name {
+			property.Name = name
+		}
+	}
 	sanyInitialContextState.context = newSanyInitialContext()
 	runtime := tlc.NewSemanticContext(nil)
 	for _, symbol := range sanyInitialContextState.context.orderedSymbols() {

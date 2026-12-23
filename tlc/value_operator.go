@@ -14,6 +14,7 @@ type OpDefNode struct {
 	StepNode                  SemanticNode
 	DeclarationLocation       SourceLocation
 	sourceSyntax              bool
+	cyclicOverride            bool
 	InRecursive               bool
 	InRecursiveSection        bool
 	RecursiveSection          int

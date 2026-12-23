@@ -1,0 +1,378 @@
+case	scope	fixture	exit	events	args
+TestJavaACoverage	verdict	A	0	2193	-tool -deadlock A.tla
+TestJavaAS	non-verdict	AS	75	-	-tool -deadlock AS.tla
+TestJavaActionLevelPropA	non-verdict	ActionLevelProp	151	-	-tool -deadlock -config ActionLevelPropA.cfg ActionLevelProp.tla
+TestJavaActionLevelPropB	non-verdict	ActionLevelProp	151	-	-tool -deadlock -config ActionLevelPropB.cfg ActionLevelProp.tla
+TestJavaActionLevelPropC	non-verdict	ActionLevelProp	151	-	-tool -deadlock -config ActionLevelPropC.cfg ActionLevelProp.tla
+TestJavaActionLevelPropD	non-verdict	ActionLevelProp	151	-	-tool -deadlock -config ActionLevelPropD.cfg ActionLevelProp.tla
+TestJavaActionLevelPropE	non-verdict	ActionLevelProp	151	-	-tool -deadlock -config ActionLevelPropE.cfg ActionLevelProp.tla
+TestJavaAliasSafety	verdict	Alias	12	2110	-tool -deadlock -config Alias.tla Alias.tla
+TestJavaAliasLivenessLasso	verdict	Alias	13	2116	-tool -deadlock -config AliasLasso.cfg Alias.tla
+TestJavaAliasLivenessStuttering	verdict	Alias	13	2116,2404	-tool -deadlock -config AliasStuttering.cfg Alias.tla
+TestJavaAssertExpressionStackReconciliation	verdict	AssertExpressionStack	14	2132	-tool -deadlock AssertExpressionStack.tla
+TestJavaAssignmentInit	verdict	AssignmentInit	0	2193	-tool -deadlock AssignmentInit.tla
+TestJavaAssignmentInitExpensive	verdict	AssignmentInitExpensive	0	2193	-tool -deadlock AssignmentInitExpensive.tla
+TestJavaAssignmentInitNeg	verdict	AssignmentInitNeg	0	2193	-tool -deadlock AssignmentInitNeg.tla
+TestJavaAssignmentNext	verdict	AssignmentNext	0	2193	-tool -deadlock AssignmentNext.tla
+TestJavaAssignmentNext2	verdict	AssignmentNext2	0	2193	-tool -deadlock AssignmentNext2.tla
+TestJavaAssignmentNext3	verdict	AssignmentNext3	0	2193	-tool -deadlock AssignmentNext3.tla
+TestJavaExamplesAsyncTerminationDetection	verdict	AsyncTerminationDetection	13	2116	-lncheck final -tool -deadlock AsyncTerminationDetection.tla
+TestJavaBCoverage	verdict	B	0	2193	-tool -deadlock B.tla
+TestJavaBagsModel	zero states	BagsTest	0	2193	-tool -deadlock BagsTest.tla
+TestJavaBidirectionalTransitions1	verdict	BidirectionalTransitions	0	2193	-tool -deadlock -config BidirectionalTransitions1.cfg BidirectionalTransitions.tla
+TestJavaBidirectionalTransitions2	verdict	BidirectionalTransitions	0	2193	-tool -deadlock -config BidirectionalTransitions2.cfg BidirectionalTransitions.tla
+TestJavaExamplesBlockingQueuePoisonApple	verdict	BlockingQueuePoisonApple	13	2116	-lncheck final -tool -deadlock BlockingQueuePoisonApple.tla
+TestJavaCCoverage	verdict	C	0	2193	-tool -deadlock C.tla
+TestJavaChooseTableauSymmetryA	verdict	ChooseTableauSymmetryMCa	13	2116	-tool -deadlock ChooseTableauSymmetryMCa.tla
+TestJavaCodePlexBug08AgentRing790	verdict	CodePlexBug08	0	2193	-tool -deadlock -config AgentRing790MC.cfg AgentRingMC.tla
+TestJavaCodePlexBug08AgentRing	verdict	CodePlexBug08	13	2116	-tool -deadlock AgentRingMC.tla
+TestJavaCodePlexBug08EWD840FL3	verdict	CodePlexBug08	13	2116	-tool -deadlock EWD840MC3.tla
+TestJavaCodePlexBug08	verdict	CodePlexBug08	13	2116	-tool -deadlock MC.tla
+TestJavaDumpAsDot	verdict	CodePlexBug08	13	2116	-tool -deadlock MCa.tla
+TestJavaCodePlexBug21	zero states	CodePlexBug21	0	2193	-tool -deadlock CodePlexBug21.tla
+TestJavaExamplesCoffeeCan100Beans	verdict	CoffeeCan100Beans	0	2193	-lncheck final -tool -deadlock CoffeeCan100Beans.tla
+TestJavaConstLevelInvariant	verdict	ConstLevelInvariant	0	2193	-tool -deadlock -config ConstLevelInvariant.tla ConstLevelInvariant.tla
+TestJavaConstantContextTLCCache	verdict	ConstantContextTLCCache	0	2193	-tool -deadlock ConstantContextTLCCache.tla
+TestJavaConstantOperatorConfiguration	verdict	ConstantOperatorConfiguration	12	2110	-tool -deadlock ConstantOperatorConfiguration.tla
+TestJavaConstantRank1TLCEval	verdict	ConstantRank1TLCEval	0	2193	-tool -deadlock -config ConstantRank1TLCEval.tla ConstantRank1TLCEval.tla
+TestJavaConstantRank2AssertError	verdict	ConstantRank2AssertError	0	2193	-tool -deadlock -config ConstantRank2AssertError.tla ConstantRank2AssertError.tla
+TestJavaCoverageStatistics	verdict	CoverageStatistics	0	2193	-tool -deadlock CoverageStatistics.tla
+TestJavaCyclicRedefineInit	verdict	CyclicRedefine	12	2110	-tool -deadlock -config CyclicRedefineInit.cfg CyclicRedefine.tla
+TestJavaCyclicRedefineNext	verdict	CyclicRedefine	0	2193	-tool -deadlock -config CyclicRedefineNext.cfg CyclicRedefine.tla
+TestJavaCyclicRedefineOp	verdict	CyclicRedefine	0	2193	-tool -deadlock -config CyclicRedefineOp.cfg CyclicRedefine.tla
+TestJavaCyclicRedefineSubAction	verdict	CyclicRedefine	0	2193	-tool -deadlock -config CyclicRedefineSubAction.cfg CyclicRedefine.tla
+TestJavaCyclicRedefineInstance	verdict	CyclicRedefineInstance	12	2110	-tool -deadlock CyclicRedefineInstance.tla
+TestJavaCyclicRedefineVars	verdict	CyclicRedefineVars	0	2193	-tool -deadlock CyclicRedefineVars.tla
+TestJavaDCoverage	verdict	D	0	2193	-tool -deadlock D.tla
+TestJavaPostAssumption	verdict	DieHardTLA	10	2404	-tool -deadlock -config DieHardTLAPA.cfg DieHardTLA.tla
+TestJavaEvalException	non-verdict	DistBakery	255	-	-tool -deadlock -config DistBakery.tla DistBakery.tla
+TestJavaEvalExceptionLiveness	non-verdict	DistBakery3aAuxMC	255	-	-tool -deadlock -config DistBakery3aAuxMC.tla DistBakery3aAuxMC.tla
+TestJavaDoInitFunctorEvalException	non-verdict	DoInitFunctorEvalException	75	-	-tool -deadlock DoInitFunctorEvalException.tla
+TestJavaDoInitFunctorInvariant	verdict	DoInitFunctorInvariant	12	2107	-tool -deadlock DoInitFunctorInvariant.tla
+TestJavaDoInitFunctorInvariantNoContinue	verdict	DoInitFunctorInvariantContinue	12	2107	-tool -deadlock DoInitFunctorInvariantContinue.tla
+TestJavaDoInitFunctorInvariantMinimalErrorStack	non-verdict	DoInitFunctorMinimalErrorStack	75	-	-tool -deadlock DoInitFunctorMinimalErrorStack.tla
+TestJavaDoInitFunctorProperty	verdict	DoInitFunctorProperty	13	2108	-tool -deadlock DoInitFunctorProperty.tla
+TestJavaECoverage	verdict	E	0	2193	-tool -deadlock E.tla
+TestJavaEmpty	zero states	Empty	0	2193	-tool -deadlock Empty.tla
+TestJavaEmptyExistentialQuantifier	verdict	EmptyExistentialQuantifier	11	2114	-tool -config EmptyExistentialQuantifier.tla EmptyExistentialQuantifier.tla
+TestJavaEmptyOrderOfSolutions	non-verdict	EmptyOrderOfSolutions	77	-	-tool -deadlock EmptyOrderOfSolutions.tla
+TestJavaEmptySetEqAssume	zero states	EmptySetEqAssume	0	2193	-deadlock EmptySetEqAssume.tla
+TestJavaEmptySetEqStates	verdict	EmptySetEqStates	0	2193	-tool EmptySetEqStates.tla
+TestJavaEmptySetEqStatesRcd	verdict	EmptySetEqStates	0	2193	-tool -config EmptySetEqStatesRcd.cfg EmptySetEqStates.tla
+TestJavaEmptySubsetEq	non-verdict	EmptySubsetEq	75	-	-tool -deadlock EmptySubsetEq.tla
+TestJavaErrorTraceConstruction	verdict	ErrorTraceConstructionMC	13	2116	-tool -deadlock ErrorTraceConstructionMC.tla
+TestJavaInitEvalOrder1	verdict	EvalOrder	0	2193	-tool -deadlock -config InitEvalOrder1.cfg InitEvalOrder.tla
+TestJavaInitEvalOrder2	verdict	EvalOrder	0	2193	-tool -deadlock -config InitEvalOrder2.cfg InitEvalOrder.tla
+TestJavaInitEvalOrder3	verdict	EvalOrder	0	2193	-tool -deadlock -config InitEvalOrder3.cfg InitEvalOrder.tla
+TestJavaInitEvalOrder4	verdict	EvalOrder	0	2193	-tool -deadlock -config InitEvalOrder4.cfg InitEvalOrder.tla
+TestJavaInitEvalOrderBasic	verdict	EvalOrder	0	2193	-tool -deadlock InitEvalOrderBasic.tla
+TestJavaExamplesEWD840	verdict	ExamplesEWD840	13	2116	-lncheck final -tool -deadlock EWD840.tla
+TestJavaExamplesEWD998	verdict	ExamplesEWD998	13	2116	-lncheck final -tool -deadlock EWD998.tla
+TestJavaExamplesEWD998ChanID	verdict	ExamplesEWD998ChanID	13	2116	-lncheck final -tool -deadlock EWD998ChanID.tla
+TestJavaExamplesEnvironmentController	verdict	ExamplesEnvironmentController	0	2193	-lncheck final -tool -deadlock EnvironmentController.tla
+TestJavaExamplesHuang	verdict	ExamplesHuang	0	2193	-lncheck final -tool -deadlock Huang.tla
+TestJavaExamplesLiveHourClock	verdict	ExamplesLiveHourClock	13	2116	-lncheck final -tool -deadlock LiveHourClock.tla
+TestJavaExamplesLockHS	verdict	ExamplesLockHS	0	2193	-lncheck final -tool -deadlock LockHS.tla
+TestJavaExamplesMCAlternatingBit	verdict	ExamplesMCAlternatingBit	13	2116	-lncheck final -tool -deadlock MCAlternatingBit.tla
+TestJavaExamplesMCDistributedReplicatedLog	verdict	ExamplesMCDistributedReplicatedLog	13	2116	-lncheck final -tool -deadlock MCDistributedReplicatedLog.tla
+TestJavaExamplesMCEWD687a	verdict	ExamplesMCEWD687a	13	2116	-lncheck final -tool -deadlock MCEWD687a.tla
+TestJavaExamplesMCYoYoNoPruning	verdict	ExamplesMCYoYoNoPruning	13	2116	-lncheck final -tool -deadlock MCYoYoNoPruning.tla
+TestJavaExamplesPrisoners	verdict	ExamplesPrisoners	13	2116	-lncheck final -tool -deadlock Prisoners.tla
+TestJavaExamplesSDPAttack	verdict	ExamplesSDPAttack	12	2110	-lncheck final -tool -deadlock MC.tla
+TestJavaExamplesSyncTerminationDetection	verdict	ExamplesSyncTerminationDetection	13	2116	-lncheck final -tool -deadlock SyncTerminationDetection.tla
+TestJavaFCoverage	verdict	F	0	2193	-tool -deadlock F.tla
+TestJavaFingerprintExceptionHang	non-verdict	FingerprintExceptionHang	75	-	-tool -deadlock FingerprintExceptionHang.tla
+TestJavaFingerprintExceptionInit	non-verdict	FingerprintExceptionInit	75	-	-tool -deadlock FingerprintExceptionInit.tla
+TestJavaFingerprintExceptionNext	non-verdict	FingerprintExceptionNext	75	-	-tool -deadlock FingerprintExceptionNext.tla
+TestJavaFingerprintExceptionNextCallstack	non-verdict	FingerprintExceptionNextCallstack	75	-	-tool -deadlock -config FingerprintExceptionNext.cfg FingerprintExceptionNextCallstack.tla
+TestJavaGCoverage	verdict	G	0	2193	-tool -deadlock G.tla
+TestJavaGithub1037	verdict	Github1037	0	2193	-tool -deadlock Github1037.tla
+TestJavaGithub1087	verdict	Github1087	12	2110	-tool -deadlock -config Github1087.cfg Github602.tla
+TestJavaGithub1109	non-verdict	Github1109	10	2105	-tool -deadlock -config Github1109.tla Github1109.tla
+TestJavaGithub1109a	non-verdict	Github1109a	151	-	-tool -deadlock -config Github1109a.tla Github1109a.tla
+TestJavaGithub1134A	verdict	Github1134	13	2108	-tool -deadlock -config MCa.cfg MC.tla
+TestJavaGithub1134B	verdict	Github1134	0	2193	-tool -deadlock -config MCb.cfg MC.tla
+TestJavaGithub1134C	verdict	Github1134	0	2193	-tool -deadlock -config MCc.cfg MC.tla
+TestJavaGithub1134D	non-verdict	Github1134	75	-	-tool -deadlock -config MCd.cfg MC.tla
+TestJavaGithub1134E	verdict	Github1134	0	2193	-tool -deadlock -config MCe.cfg MC.tla
+TestJavaGithub1134F	non-verdict	Github1134	75	-	-tool -deadlock -config MCf.cfg MC.tla
+TestJavaGithub1145	zero states	Github1145	0	2193	-tool -deadlock Github1145.tla
+TestJavaGithub1145B	verdict	Github1145b	12	2107	-tool -deadlock Github1145b.tla
+TestJavaGithub1147	verdict	Github1147	12	2110	-tool -deadlock Github1147.tla
+TestJavaGithub1161	verdict	Github1161	0	2193	-tool -deadlock Github1161.tla
+TestJavaGithub1161Violated	verdict	Github1161	12	2116	-tool -deadlock -config Github1161Violated.cfg Github1161.tla
+TestJavaGithub1198A	verdict	Github1198	0	2193	-tool -deadlock -config Github1198a.cfg Github1198.tla
+TestJavaGithub1198B	verdict	Github1198	0	2193	-tool -deadlock -config Github1198b.cfg Github1198.tla
+TestJavaGithub1198C	verdict	Github1198	0	2193	-tool -deadlock -config Github1198c.cfg Github1198.tla
+TestJavaGithub1198D	verdict	Github1198	0	2193	-tool -deadlock -config Github1198d.cfg Github1198.tla
+TestJavaGithub1198F	verdict	Github1198	0	2193	-tool -deadlock -config Github1198f.cfg Github1198.tla
+TestJavaGithub1198H	verdict	Github1198	0	2193	-tool -deadlock -config Github1198h.cfg Github1198.tla
+TestJavaGithub1244	verdict	Github1244	0	2193	-tool -deadlock -config Github1244.tla Github1244.tla
+TestJavaGithub1244B	verdict	Github1244	0	2193	-tool -deadlock -config Github1244b.cfg Github1244.tla
+TestJavaGithub1244C	verdict	Github1244	0	2193	-tool -deadlock -config Github1244c.cfg Github1244.tla
+TestJavaGithub1302B	verdict	Github1302b	12	2107	-tool -deadlock -config Github1302b.tla Github1302b.tla
+TestJavaGithub1302C	verdict	Github1302c	0	2193	-tool -deadlock -config Github1302c.tla Github1302c.tla
+TestJavaGithub1389	verdict	Github1389	0	2193	-tool -deadlock Github1389.tla
+TestJavaGithub1389Counting	verdict	Github1389Counting	12	2116	-tool -deadlock Github1389Counting.tla
+TestJavaGithub1389Loops	non-verdict	Github1389Loops	255	-	-tool -deadlock Github1389Loops.tla
+TestJavaGithub1389StateGuard	non-verdict	Github1389StateGuard	255	-	-tool -deadlock Github1389StateGuard.tla
+TestJavaGithub1389Violated	verdict	Github1389Violated	13	2116	-tool -deadlock Github1389Violated.tla
+TestJavaGithub1389ViolatedB	verdict	Github1389ViolatedB	13	2116	-tool -deadlock Github1389ViolatedB.tla
+TestJavaGithub1389ViolatedC	verdict	Github1389ViolatedC	13	2116	-tool -deadlock Github1389ViolatedC.tla
+TestJavaGithub179A	non-verdict	Github179a	10	2105	-tool -deadlock Github179a.tla
+TestJavaGithub179B	non-verdict	Github179b	75	-	-tool -deadlock Github179b.tla
+TestJavaGithub179C	non-verdict	Github179c	75	-	-tool -deadlock Github179c.tla
+TestJavaGithub314Coverage	verdict	Github314	0	2193	-tool -deadlock Github314.tla
+TestJavaLivenessGithub317	non-verdict	Github317	255	-	-tool -deadlock -config Github317.tla Github317.tla
+TestJavaLivenessGithub317a	non-verdict	Github317a	255	-	-tool -deadlock -config Github317a.tla Github317a.tla
+TestJavaGithub362	verdict	Github362	0	2193	-tool -deadlock -config Github362.tla Github362.tla
+TestJavaGithub377Coverage	verdict	Github377	0	2193	-tool -deadlock Github377.tla
+TestJavaGithub391	zero states	Github391	0	2193	-tool -deadlock Github391.tla
+TestJavaGithub407	verdict	Github407	0	2193	-tool -deadlock Github407.tla
+TestJavaGithub461	verdict	Github461	14	2132	-tool -deadlock Github461.tla
+TestJavaGithub525	non-verdict	Github525	255	-	-tool -deadlock Github525.tla
+TestJavaGithub597	verdict	Github597	13	2116	-tool -deadlock -config dekker.tla dekker.tla
+TestJavaLivenessGithub604	verdict	Github604	0	2193	-tool -deadlock -config Github604.tla Github604.tla
+TestJavaGithub648	verdict	Github648	0	2193	-tool -deadlock Github648.tla
+TestJavaGithub649Coverage	verdict	Github649	0	2193	-tool -deadlock Github649.tla
+TestJavaGithub652	zero states	Github652	0	2193	-tool -deadlock -config Github652.tla Github652.tla
+TestJavaGithub680a	verdict	Github680a	0	2193	-tool -deadlock -config Github680a.tla Github680a.tla
+TestJavaGithub680b	verdict	Github680b	0	2193	-tool -deadlock -config Github680b.tla Github680b.tla
+TestJavaGithub680c	verdict	Github680c	0	2193	-tool -deadlock -config Github680c.tla Github680c.tla
+TestJavaGithub687	verdict	Github687	0	2193	-tool -deadlock -config Github687.tla Github687.tla
+TestJavaGithub687fifo	verdict	Github687fifo	0	2193	-tool -deadlock -config Github687fifo.tla Github687fifo.tla
+TestJavaGithub687specA	verdict	Github687spec	0	2193	-tool -deadlock -config Github687specA.cfg Github687spec.tla
+TestJavaGithub687specB	verdict	Github687spec	0	2193	-tool -deadlock -config Github687specB.cfg Github687spec.tla
+TestJavaGithub687specC	verdict	Github687spec	0	2193	-tool -deadlock -config Github687specC.cfg Github687spec.tla
+TestJavaGithub687specD	non-verdict	Github687spec	151	-	-tool -deadlock -config Github687specD.cfg Github687spec.tla
+TestJavaGithub687specInitNext	verdict	Github687spec	0	2193	-tool -deadlock -config Github687specInitNext.cfg Github687spec.tla
+TestJavaGithub687specPrime	verdict	Github687spec	13	2116	-tool -deadlock -config Github687specPrime.cfg Github687spec.tla
+TestJavaGithub696	non-verdict	Github696	75	-	-tool -deadlock Github696.tla
+TestJavaGithub696b	non-verdict	Github696b	255	-	-tool -deadlock Github696b.tla
+TestJavaLivenessGithub702	verdict	Github702	0	2193	-tool -deadlock Github702.tla
+TestJavaLivenessGithub710a	verdict	Github710a	12	2116	-tool -deadlock -config Github710.cfg Github710a.tla
+TestJavaLivenessGithub710b	verdict	Github710b	12	2116	-tool -deadlock -config Github710.cfg Github710b.tla
+TestJavaLivenessGithub710c	verdict	Github710c	13	2116	-tool -deadlock -config Github710c.cfg Github710a.tla
+TestJavaLivenessGithub710d	verdict	Github710d	12	2116	-tool -deadlock Github710d.tla
+TestJavaLivenessGithub710dFair	verdict	Github710dFair	13	2116	-tool -deadlock -config Github710dFair.cfg Github710d.tla
+TestJavaLivenessGithub710e	verdict	Github710e	13	2116	-tool -deadlock Github710e.tla
+TestJavaLivenessGithub710eFair	verdict	Github710eFair	13	2116	-tool -deadlock -config Github710eFair.cfg Github710e.tla
+TestJavaGithub715	verdict	Github715	0	2193	-tool -deadlock Github715.tla
+TestJavaGithub715b	non-verdict	Github715	151	-	-tool -deadlock -config Github715b.cfg Github715.tla
+TestJavaGithub715c	verdict	Github715	0	2193	-tool -deadlock -config Github715c.cfg Github715.tla
+TestJavaGithub715d	verdict	Github715	0	2193	-tool -deadlock -config Github715d.cfg Github715.tla
+TestJavaGithub725	verdict	Github725	0	2193	-tool -deadlock Github725.tla
+TestJavaGithub725b	verdict	Github725b	0	2193	-tool -deadlock Github725b.tla
+TestJavaGithub725c	verdict	Github725c	0	2193	-tool -deadlock Github725c.tla
+TestJavaGithub725d	verdict	Github725d	0	2193	-tool -deadlock Github725d.tla
+TestJavaGithub725e	verdict	Github725e	0	2193	-tool -deadlock Github725e.tla
+TestJavaGithub725f	verdict	Github725f	0	2193	-tool -deadlock Github725f.tla
+TestJavaGithub725g	verdict	Github725g	13	2116	-tool -deadlock Github725g.tla
+TestJavaGithub725h	verdict	Github725g	12	2107	-tool -deadlock -config Github725h.cfg Github725g.tla
+TestJavaGithub726	zero states	Github726	0	2193	-tool -deadlock Github726.tla
+TestJavaGithub742	non-verdict	Github742	255	-	-tool -deadlock Github742.tla
+TestJavaGithub743	verdict	Github743	12	2110	-tool -deadlock Github743.tla
+TestJavaGithub746	verdict	Github746	12	2107	-tool -deadlock Github746.tla
+TestJavaGithub757	verdict	Github757	12	2110	-tool -deadlock -config Github757.tla Github757.tla
+TestJavaGithub766	verdict	Github766	12	2107	-tool -deadlock -config Github766.tla Github766.tla
+TestJavaGithub790	verdict	Github790	0	2193	-tool -deadlock Github790.tla
+TestJavaGithub798I	verdict	Github798I	0	2193	-tool -deadlock -config Github798I.tla Github798I.tla
+TestJavaGithub798N	verdict	Github798N	0	2193	-tool -deadlock -config Github798N.tla Github798N.tla
+TestJavaGithub807	verdict	Github807	12	2110,2404	-tool -deadlock -config Github807.tla Github807.tla
+TestJavaGithub817	verdict	Github817	0	2193	-tool -deadlock -config Github817.tla Github817.tla
+TestJavaGithub817b	verdict	Github817	13	2112	-tool -deadlock -config Github817b.cfg Github817.tla
+TestJavaGithub817c	verdict	Github817	0	2193	-tool -deadlock -config Github817c.cfg Github817.tla
+TestJavaGithub817d	verdict	Github817	0	2193	-tool -deadlock -config Github817d.cfg Github817.tla
+TestJavaGithub817e	verdict	Github817	0	2193	-tool -deadlock -config Github817e.cfg Github817.tla
+TestJavaGithub819	non-verdict	Github819	77	-	-tool -deadlock -config Github819.tla Github819.tla
+TestJavaGithub849	verdict	Github849	12	2110	-tool -deadlock -config Github849.tla Github849.tla
+TestJavaHCoverage	verdict	H	0	2193	-tool -deadlock H.tla
+TestJavaICoverage	verdict	I	0	2193	-tool -deadlock I.tla
+TestJavaImpliedCoverage	verdict	Implied	0	2193	-tool -deadlock Implied.tla
+TestJavaLivenessIncompatibleTypesLive	verdict	IncompatibleTypesLive	0	2193	-tool -deadlock -config IncompatibleTypesLive.tla IncompatibleTypesLive.tla
+TestJavaIncompleteNext	non-verdict	IncompleteNext	75	-	-tool -deadlock IncompleteNext.tla
+TestJavaIncompleteNextMultipleActions	non-verdict	IncompleteNextMultipleActions	75	-	-tool -deadlock IncompleteNextMultipleActions.tla
+TestJavaInitialLivenessEvaluationError	non-verdict	InitialLivenessEvaluationError	151	-	-tool -deadlock InitialLivenessEvaluationError.tla
+TestJavaInitialLivenessEvaluationErrorInvariantOnly	verdict	InitialLivenessEvaluationErrorInvariantOnly	12	2110	-tool -deadlock -config InitialLivenessEvaluationErrorInvariantOnly.cfg InitialLivenessEvaluationError.tla
+TestJavaInvParameterizedA	verdict	InvParameterizedTest	12	2110	-invlevel 4 -tool -deadlock -config InvParameterizedTest.tla InvParameterizedTest.tla
+TestJavaInvParameterizedB	verdict	InvParameterizedTest	12	2110	-inv '~(small = 3 /\ big = 0)' -tool -deadlock -config InvParameterizedTest.tla InvParameterizedTest.tla
+TestJavaInvParameterizedC	non-verdict	InvParameterizedTest	150	-	-inv 'garbled input to cause parse error' -tool -deadlock -config InvParameterizedTest.tla InvParameterizedTest.tla
+TestJavaJCoverage	verdict	J	0	2193	-tool -deadlock J.tla
+TestJavaJson	zero states	JsonTests	0	2193	-deadlock -config JsonTests.tla JsonTests.tla
+TestJavaKCoverage	verdict	K	0	2193	-tool -deadlock K.tla
+TestJavaKSubsetAssume	zero states	KSubsetAssume	0	2193	-deadlock KSubsetAssume.tla
+TestJavaLCoverage	verdict	L	0	2193	-tool -deadlock L.tla
+TestJavaLegacySuiteETest1	non-verdict	LegacySuiteETest1	150	-	-tool -deadlock etest1.tla
+TestJavaLegacySuiteETest10	non-verdict	LegacySuiteETest10	75	-	-tool -deadlock etest10.tla
+TestJavaLegacySuiteETest11	non-verdict	LegacySuiteETest11	75	-	-tool -deadlock etest11.tla
+TestJavaLegacySuiteETest12	non-verdict	LegacySuiteETest12	10	2105	-tool -deadlock etest12.tla
+TestJavaLegacySuiteETest13	non-verdict	LegacySuiteETest13	10	2105	-tool -deadlock etest13.tla
+TestJavaLegacySuiteETest14	non-verdict	LegacySuiteETest14	10	2105	-tool -deadlock etest14.tla
+TestJavaLegacySuiteETest15	non-verdict	LegacySuiteETest15	10	2105	-tool -deadlock etest15.tla
+TestJavaLegacySuiteETest16	non-verdict	LegacySuiteETest16	150	-	-tool -deadlock etest16.tla
+TestJavaLegacySuiteETest2	non-verdict	LegacySuiteETest2	150	-	-tool -deadlock etest2.tla
+TestJavaLegacySuiteETest3	verdict	LegacySuiteETest3	11	2114	-tool etest3.tla
+TestJavaLegacySuiteETest4	non-verdict	LegacySuiteETest4	75	-	-tool -deadlock etest4.tla
+TestJavaLegacySuiteETest5	non-verdict	LegacySuiteETest5	150	-	-tool -deadlock etest5.tla
+TestJavaLegacySuiteETest6	non-verdict	LegacySuiteETest6	75	-	-tool -deadlock etest6.tla
+TestJavaLegacySuiteETest7	non-verdict	LegacySuiteETest7	151	-	-tool -deadlock etest7.tla
+TestJavaLegacySuiteETest9	non-verdict	LegacySuiteETest9	75	-	-tool -deadlock etest9.tla
+TestJavaLegacySuiteTest1	verdict	LegacySuiteTest1	0	2193	-tool -deadlock test1.tla
+TestJavaLegacySuiteTest10	verdict	LegacySuiteTest10	0	2193	-tool -deadlock test10.tla
+TestJavaLegacySuiteTest11	verdict	LegacySuiteTest11	0	2193	-tool -deadlock test11.tla
+TestJavaLegacySuiteTest12	verdict	LegacySuiteTest12	0	2193	-tool -deadlock test12.tla
+TestJavaLegacySuiteTest13	verdict	LegacySuiteTest13	0	2193	-tool -deadlock test13.tla
+TestJavaLegacySuiteTest14	verdict	LegacySuiteTest14	0	2193	-tool -deadlock test14.tla
+TestJavaLegacySuiteTest15	verdict	LegacySuiteTest15	0	2193	-tool -deadlock test15.tla
+TestJavaLegacySuiteTest16	verdict	LegacySuiteTest16	0	2193	-tool -deadlock test16.tla
+TestJavaLegacySuiteTest17	verdict	LegacySuiteTest17	0	2193	-tool -deadlock test17.tla
+TestJavaLegacySuiteTest18	verdict	LegacySuiteTest18	0	2193	-tool -deadlock test18.tla
+TestJavaLegacySuiteTest2	verdict	LegacySuiteTest2	0	2193	-tool -deadlock test2.tla
+TestJavaLegacySuiteTest20	verdict	LegacySuiteTest20	0	2193	-tool -deadlock test20.tla
+TestJavaLegacySuiteTest201	zero states	LegacySuiteTest201	0	2193	-tool -deadlock test201.tla
+TestJavaLegacySuiteTest202	zero states	LegacySuiteTest202	0	2193	-tool -deadlock test202.tla
+TestJavaLegacySuiteTest203	zero states	LegacySuiteTest203	0	2193	-tool -deadlock test203.tla
+TestJavaLegacySuiteTest204	zero states	LegacySuiteTest204	0	2193	-tool -deadlock test204.tla
+TestJavaLegacySuiteTest205	zero states	LegacySuiteTest205	0	2193	-tool -deadlock test205.tla
+TestJavaLegacySuiteTest206	zero states	LegacySuiteTest206	0	2193	-tool -deadlock test206.tla
+TestJavaLegacySuiteTest207	zero states	LegacySuiteTest207	0	2193	-tool -deadlock test207.tla
+TestJavaLegacySuiteTest208	zero states	LegacySuiteTest208	0	2193	-tool -deadlock test208.tla
+TestJavaLegacySuiteTest209	zero states	LegacySuiteTest209	0	2193	-tool -deadlock test209.tla
+TestJavaLegacySuiteTest21	verdict	LegacySuiteTest21	0	2193	-tool -deadlock test21.tla
+TestJavaLegacySuiteTest210	non-verdict	LegacySuiteTest210	150	-	-tool -deadlock test210.tla
+TestJavaLegacySuiteTest212	non-verdict	LegacySuiteTest212	150	-	-tool -deadlock test212.tla
+TestJavaLegacySuiteTest213	non-verdict	LegacySuiteTest213	150	-	-tool -deadlock test213.tla
+TestJavaLegacySuiteTest214	non-verdict	LegacySuiteTest214	150	-	-tool -deadlock test214.tla
+TestJavaLegacySuiteTest215	non-verdict	LegacySuiteTest215	150	-	-tool -deadlock test215.tla
+TestJavaLegacySuiteTest216	verdict	LegacySuiteTest216	0	2193	-tool -deadlock test216.tla
+TestJavaLegacySuiteTest217	non-verdict	LegacySuiteTest217	150	-	-tool -deadlock test217.tla
+TestJavaLegacySuiteTest219	zero states	LegacySuiteTest219	0	2193	-tool -deadlock test219.tla
+TestJavaLegacySuiteTest22	verdict	LegacySuiteTest22	0	2193	-tool -deadlock test22.tla
+TestJavaLegacySuiteTest220	verdict	LegacySuiteTest220	0	2193	-tool test220.tla
+TestJavaLegacySuiteTest23	verdict	LegacySuiteTest23	0	2193	-tool -deadlock test23.tla
+TestJavaLegacySuiteTest24	verdict	LegacySuiteTest24	0	2193	-tool -deadlock test24.tla
+TestJavaLegacySuiteTest25	verdict	LegacySuiteTest25	0	2193	-tool -deadlock test25.tla
+TestJavaLegacySuiteTest26	verdict	LegacySuiteTest26	0	2193	-tool -deadlock test26.tla
+TestJavaLegacySuiteTest28	verdict	LegacySuiteTest28	0	2193	-tool -deadlock test28.tla
+TestJavaLegacySuiteTest29	verdict	LegacySuiteTest29	0	2193	-tool -deadlock test29.tla
+TestJavaLegacySuiteTest3	verdict	LegacySuiteTest3	0	2193	-tool -deadlock test3.tla
+TestJavaLegacySuiteTest30	verdict	LegacySuiteTest30	0	2193	-tool -deadlock test30.tla
+TestJavaLegacySuiteTest31	verdict	LegacySuiteTest31	0	2193	-tool -deadlock test31.tla
+TestJavaLegacySuiteTest32	verdict	LegacySuiteTest32	0	2193	-tool -deadlock test32.tla
+TestJavaLegacySuiteTest34	verdict	LegacySuiteTest34	0	2193	-tool -deadlock test34.tla
+TestJavaLegacySuiteTest35	verdict	LegacySuiteTest35	0	2193	-tool -deadlock test35.tla
+TestJavaLegacySuiteTest36	verdict	LegacySuiteTest36	0	2193	-tool -deadlock test36.tla
+TestJavaLegacySuiteTest37	verdict	LegacySuiteTest37	0	2193	-tool -deadlock test37.tla
+TestJavaLegacySuiteTest38	verdict	LegacySuiteTest38	0	2193	-tool -deadlock test38.tla
+TestJavaLegacySuiteTest39	verdict	LegacySuiteTest39	0	2193	-tool -deadlock test39.tla
+TestJavaLegacySuiteTest4	verdict	LegacySuiteTest4	0	2193	-tool -deadlock test4.tla
+TestJavaLegacySuiteTest40	verdict	LegacySuiteTest40	0	2193	-tool -deadlock test40.tla
+TestJavaLegacySuiteTest41	verdict	LegacySuiteTest41	0	2193	-tool -deadlock test41.tla
+TestJavaLegacySuiteTest42	verdict	LegacySuiteTest42	0	2193	-tool -deadlock test42.tla
+TestJavaLegacySuiteTest43	verdict	LegacySuiteTest43	0	2193	-tool -deadlock test43.tla
+TestJavaLegacySuiteTest44	verdict	LegacySuiteTest44	0	2193	-tool -deadlock test44.tla
+TestJavaLegacySuiteTest45	verdict	LegacySuiteTest45	0	2193	-tool -deadlock test45.tla
+TestJavaLegacySuiteTest46	verdict	LegacySuiteTest46	0	2193	-tool -deadlock test46.tla
+TestJavaLegacySuiteTest47	verdict	LegacySuiteTest47	0	2193	-tool -deadlock test47.tla
+TestJavaLegacySuiteTest48	verdict	LegacySuiteTest48	0	2193	-tool -deadlock test48.tla
+TestJavaLegacySuiteTest49	verdict	LegacySuiteTest49	0	2193	-tool -deadlock test49.tla
+TestJavaLegacySuiteTest5	verdict	LegacySuiteTest5	0	2193	-tool -deadlock test5.tla
+TestJavaLegacySuiteTest50	verdict	LegacySuiteTest50	0	2193	-tool -deadlock test50.tla
+TestJavaLegacySuiteTest51	zero states	LegacySuiteTest51	0	2193	-tool -deadlock test51.tla
+TestJavaLegacySuiteTest52	verdict	LegacySuiteTest52	0	2193	-tool -deadlock test52.tla
+TestJavaLegacySuiteTest53	verdict	LegacySuiteTest53	0	2193	-tool -deadlock test53.tla
+TestJavaLegacySuiteTest54	verdict	LegacySuiteTest54	0	2193	-tool -deadlock test54.tla
+TestJavaLegacySuiteTest55	verdict	LegacySuiteTest55	0	2193	-tool -deadlock test55.tla
+TestJavaLegacySuiteTest56	verdict	LegacySuiteTest56	0	2193	-tool -deadlock test56.tla
+TestJavaLegacySuiteTest57	verdict	LegacySuiteTest57	12	2107	-tool -deadlock test57.tla
+TestJavaLegacySuiteTest58	zero states	LegacySuiteTest58	0	2193	-tool -deadlock test58.tla
+TestJavaLegacySuiteTest59	verdict	LegacySuiteTest59	0	2193	-tool -deadlock test59.tla
+TestJavaLegacySuiteTest6	verdict	LegacySuiteTest6	0	2193	-tool -deadlock test6.tla
+TestJavaLegacySuiteTest60	zero states	LegacySuiteTest60	0	2193	-tool -deadlock test60.tla
+TestJavaLegacySuiteTest62	zero states	LegacySuiteTest62	0	2193	-tool -deadlock test62.tla
+TestJavaLegacySuiteTest63	verdict	LegacySuiteTest63	0	2193	-tool -deadlock test63.tla
+TestJavaLegacySuiteTest63a	verdict	LegacySuiteTest63a	0	2193	-tool -deadlock test63a.tla
+TestJavaLegacySuiteTest64	verdict	LegacySuiteTest64	0	2193	-tool -deadlock test64.tla
+TestJavaLegacySuiteTest64a	verdict	LegacySuiteTest64a	0	2193	-tool -deadlock test64a.tla
+TestJavaLegacySuiteTest65	zero states	LegacySuiteTest65	0	2193	-tool -deadlock test65.tla
+TestJavaLegacySuiteTest65a	zero states	LegacySuiteTest65a	0	2193	-tool -deadlock test65a.tla
+TestJavaLegacySuiteTest7	verdict	LegacySuiteTest7	0	2193	-tool -deadlock test7.tla
+TestJavaLegacySuiteTest8	verdict	LegacySuiteTest8	0	2193	-tool -deadlock test8.tla
+TestJavaLegacySuiteTest9	verdict	LegacySuiteTest9	0	2193	-tool -deadlock test9.tla
+TestJavaLegacySuiteTest99	verdict	LegacySuiteTest99	0	2193	-tool -deadlock test99.tla
+TestJavaLegacySuiteTest999	verdict	LegacySuiteTest999	0	2193	-tool -deadlock test999.tla
+TestJavaLegacySuiteTestInvalidInvariant	non-verdict	LegacySuiteTestInvalidInvariant	76	-	-tool -deadlock testinvalidinvariant.tla
+TestJavaLetDef1Boxed	verdict	LetDef1Boxed	13	2112	-tool -deadlock -config LetDef1Boxed.tla LetDef1Boxed.tla
+TestJavaLetDef1Boxedb	verdict	LetDef1Boxed	13	2112	-tool -deadlock -config LetDef1Boxedb.cfg LetDef1Boxed.tla
+TestJavaLetDef1Boxedc	verdict	LetDef1Boxed	0	2193	-tool -deadlock -config LetDef1Boxedc.cfg LetDef1Boxed.tla
+TestJavaLetDef1Boxedd	verdict	LetDef1Boxed	0	2193	-tool -deadlock -config LetDef1Boxedd.cfg LetDef1Boxed.tla
+TestJavaLetDef2Boxed	verdict	LetDef2Boxed	13	2112	-tool -deadlock -config LetDef2Boxed.tla LetDef2Boxed.tla
+TestJavaLetDef2Boxedb	verdict	LetDef2Boxed	13	2112	-tool -deadlock -config LetDef2Boxedb.cfg LetDef2Boxed.tla
+TestJavaLetDef2Boxedc	verdict	LetDef2Boxed	0	2193	-tool -deadlock -config LetDef2Boxedc.cfg LetDef2Boxed.tla
+TestJavaLetDef2Boxedd	verdict	LetDef2Boxed	0	2193	-tool -deadlock -config LetDef2Boxedd.cfg LetDef2Boxed.tla
+TestJavaLivenessSymmetryWarningReconciliation	verdict	LivenessSymmetryWarning	13	2116	-tool -deadlock April25MC.tla
+TestJavaLivenessLoop	verdict	Loop	13	2116	-tool -deadlock SystemLoop.tla
+TestJavaLivenessLoopTestForcedPartial	verdict	LoopTestForcedPartial	13	2116	-tool -deadlock SystemLoop.tla
+TestJavaLivenessLoopTestWeakFair	verdict	LoopTestWeakFair	0	2193	-tool -deadlock -config SystemLoopWeakFair.cfg SystemLoop.tla
+TestJavaMCoverage	verdict	M	0	2193	-tool -deadlock M.tla
+TestJavaMinimalSetOfInitStates	verdict	MinimalSetOfInitStates	0	2193	-tool -deadlock MinimalSetOfInitStates.tla
+TestJavaMinimalSetOfNextStates	verdict	MinimalSetOfNextStates	0	2193	-tool -deadlock MinimalSetOfNextStates.tla
+TestJavaMinimumDiameter	verdict	MinimumDiameter	0	2193	-tool -deadlock MinimumDiameter.tla
+TestJavaMonolithSpec	verdict	MonolithSpec	0	2193	-tool -deadlock -config MonolithSpec.tla MonolithSpec.tla
+TestJavaNoFairnessButLivePropA	verdict	NoFairnessButLiveProp	13	2116	-tool -deadlock -config NoFairnessButLivePropA.cfg NoFairnessButLiveProp.tla
+TestJavaNoFairnessButLivePropB	verdict	NoFairnessButLiveProp	13	2116	-tool -deadlock -config NoFairnessButLivePropB.cfg NoFairnessButLiveProp.tla
+TestJavaNoFairnessButLivePropD	verdict	NoFairnessButLiveProp	13	2116	-tool -deadlock -config NoFairnessButLivePropD.cfg NoFairnessButLiveProp.tla
+TestJavaNoFairnessButLivePropG	verdict	NoFairnessButLiveProp	0	2193	-tool -deadlock -config NoFairnessButLivePropG.cfg NoFairnessButLiveProp.tla
+TestJavaNoFairnessButLivePropH	verdict	NoFairnessButLiveProp	13	2116	-tool -deadlock -config NoFairnessButLivePropH.cfg NoFairnessButLiveProp.tla
+TestJavaNoFairnessButLivePropNoWarningCustomFair	verdict	NoFairnessButLiveProp	0	2193	-tool -deadlock -config NoFairnessButLivePropNoWarningCustomFair.cfg NoFairnessButLiveProp.tla
+TestJavaNoFairnessButLivePropNoWarningNoFair	verdict	NoFairnessButLiveProp	0	2193	-tool -deadlock -config NoFairnessButLivePropNoWarningNoFair.cfg NoFairnessButLiveProp.tla
+TestJavaNoFairnessButLivePropNoWarningWithFair	verdict	NoFairnessButLiveProp	0	2193	-tool -deadlock -config NoFairnessButLivePropNoWarningWithFair.cfg NoFairnessButLiveProp.tla
+TestJavaNoFairnessButLivePropO	verdict	NoFairnessButLiveProp	13	2116	-tool -deadlock -config NoFairnessButLivePropO.cfg NoFairnessButLiveProp.tla
+TestJavaNoFairnessButLivePropP	verdict	NoFairnessButLiveProp	0	2193	-tool -deadlock -config NoFairnessButLivePropP.cfg NoFairnessButLiveProp.tla
+TestJavaOCoverage	verdict	O	0	2193	-tool -deadlock O.tla
+TestJavaLivenessOneBitMutexNoSymmetry	verdict	OneBitMutexNoSymmetry	13	2116	-tool -deadlock OneBitMutexNoSymmetryMC.tla
+TestJavaPossibleCounts	verdict	PossibleCountsTest	0	2193	-tool -deadlock PossibleCountsTest.tla
+TestJavaPossibleFailAction	verdict	PossibleFail	10	2780	-tool -deadlock -config PossibleFailActionTest.cfg PossibleFail.tla
+TestJavaPossibleFailMixed	verdict	PossibleFail	10	2780	-tool -deadlock -config PossibleFailMixedTest.cfg PossibleFail.tla
+TestJavaPossibleFailNoTrans	verdict	PossibleFail	10	2780	-tool -deadlock -config PossibleFailNoTransTest.cfg PossibleFail.tla
+TestJavaPossibleFailState	verdict	PossibleFail	10	2780	-tool -deadlock -config PossibleFailStateTest.cfg PossibleFail.tla
+TestJavaPossible	verdict	PossibleTest	0	2193	-tool -deadlock PossibleTest.tla
+TestJavaPostConditionsFail	verdict	PostConditionsTest	10	2404	-tool -deadlock -config PostConditionsFailTest.cfg PostConditionsTest.tla
+TestJavaPostConditions	verdict	PostConditionsTest	0	2193	-tool -deadlock PostConditionsTest.tla
+TestJavaRandomSubsetEmpty	zero states	RandomSubsetEmpty	0	2193	-tool -deadlock RandomSubsetEmpty.tla
+TestJavaRandomSubsetSetOfFcns	verdict	RandomSubsetSetOfFcns	0	2193	-tool -deadlock RandomSubsetSetOfFcns.tla
+TestJavaSetPredValueModel	zero states	SetPredValue	0	2193	-tool -deadlock SetPredValue.tla
+TestJavaStandardModulesModel	zero states	StandardModules	0	2193	-tool -deadlock StandardModules.tla
+TestJavaStringDeserialize	zero states	StringDeserialize	0	2193	-tool -deadlock StringDeserialize.tla
+TestJavaSubsetEq	verdict	SubsetEq	0	2193	-tool -deadlock SubsetEq.tla
+TestJavaSubseteqNextState	verdict	SubseteqNextState	0	2193	-tool -deadlock SubseteqNextState.tla
+TestJavaTLCExtModel	verdict	TLCExtTest	0	2193	-tool -deadlock -config TLCExtTest.tla TLCExtTest.tla
+TestJavaTLCExtTrace	verdict	TLCExtTrace	0	2193	-tool -deadlock -config TLCExtTrace.tla TLCExtTrace.tla
+TestJavaTLCExtTraceAlias	verdict	TLCExtTrace	12	2110	-tool -deadlock -config TLCExtTraceAlias.cfg TLCExtTrace.tla
+TestJavaTLCGetLevel	verdict	TLCGetLevel	13	2116,2404	-tool -deadlock TLCGetLevel.tla
+TestJavaTLCGetNamedUndefined	non-verdict	TLCGetNamedUndefined	151	-	-tool -deadlock TLCGetNamedUndefined.tla
+TestJavaTLCSet	early stop	TLCSet	0	2193	-tool -deadlock -coverage 1 -config TLCSetPost.cfg TLCSet.tla
+TestJavaTLCSetInit	verdict	TLCSetInit	0	2193	-tool -deadlock TLCSetInit.tla
+TestJavaTemporalDoubleNegationAlwaysDoubleNegation	verdict	TemporalDoubleNegationAlwaysDoubleNegation	0	2193	-tool -deadlock -config TemporalDoubleNegationAlwaysDoubleNegation.cfg TemporalDoubleNegation.tla
+TestJavaTemporalDoubleNegationAlwaysDual	verdict	TemporalDoubleNegationAlwaysDual	0	2193	-tool -deadlock -config TemporalDoubleNegationAlwaysDual.cfg TemporalDoubleNegation.tla
+TestJavaTemporalDoubleNegationEventuallyDoubleNegation	verdict	TemporalDoubleNegationEventuallyDoubleNegation	0	2193	-tool -deadlock -config TemporalDoubleNegationEventuallyDoubleNegation.cfg TemporalDoubleNegation.tla
+TestJavaTemporalDoubleNegationFairEventuallyDoubleNegation	verdict	TemporalDoubleNegationFairEventuallyDoubleNegation	0	2193	-tool -deadlock -config TemporalDoubleNegationFairEventuallyDoubleNegation.cfg TemporalDoubleNegation.tla
+TestJavaTemporalDoubleNegationFairLeadsToDual	verdict	TemporalDoubleNegationFairLeadsToDual	0	2193	-tool -deadlock -config TemporalDoubleNegationFairLeadsToDual.cfg TemporalDoubleNegation.tla
+TestJavaTemporalDoubleNegationImplicationDoubleNegation	verdict	TemporalDoubleNegationImplicationDoubleNegation	0	2193	-tool -deadlock -config TemporalDoubleNegationImplicationDoubleNegation.cfg TemporalDoubleNegation.tla
+TestJavaTemporalDoubleNegationImplicationTautology	verdict	TemporalDoubleNegationImplicationTautology	0	2193	-tool -deadlock -config TemporalDoubleNegationImplicationTautology.cfg TemporalDoubleNegation.tla
+TestJavaTemporalDoubleNegationLeadsToDual	verdict	TemporalDoubleNegationLeadsToDual	0	2193	-tool -deadlock -config TemporalDoubleNegationLeadsToDual.cfg TemporalDoubleNegation.tla
+TestJavaLivenessTest3	verdict	Test3	13	2116	-tool -deadlock Test3.tla
+TestJavaTraceWithLargeSetOfInitialStates	verdict	TraceWithLargeSetOfInitialStatesTest	12	2110	-maxSetSize 10 -tool -deadlock TraceWithLargeSetOfInitialStatesTest.tla
+TestJavaUndeclaredRecursion	zero states	UndeclaredRecursion	0	2193	-tool -deadlock -config UndeclaredRecursion.tla UndeclaredRecursion.tla
+TestJavaLivenessUnsymmetricModelCheckerTestA	verdict	UnsymmetricModelCheckerTestA	13	2116	-tool -deadlock UnsymmetricMCA.tla
+TestJavaLivenessUnsymmetricModelCheckerTestB	verdict	UnsymmetricModelCheckerTestB	0	2193	-tool -deadlock UnsymmetricMCB.tla
+TestJavaValueSemanticsAssume	zero states	ValueSemanticsAssume	0	2193	-deadlock ValueSemanticsAssume.tla
+TestJavaViewMap	verdict	ViewMap	12	2110	-view -tool -deadlock ViewMap.tla
+TestJavaExamplesBcastByz	verdict	bcastByz	0	2193	-lncheck final -tool -deadlock bcastByz.tla
+TestJavaActionCompositionA	verdict	cdot	0	2193	-tool -deadlock -config ActionCompositionA.cfg ActionComposition.tla
+TestJavaActionCompositionB	verdict	cdot	12	2110	-tool -deadlock -config ActionCompositionB.cfg ActionComposition.tla
+TestJavaCdotWithContextA	verdict	cdot	0	2193	-tool -deadlock CdotWithContextA.tla
+TestJavaCdotWithContextB	verdict	cdot	0	2193	-tool -deadlock CdotWithContextB.tla
+TestJavaCdotWithContextC	verdict	cdot	0	2193	-tool -deadlock CdotWithContextC.tla
+TestJavaCdotWithContextD	verdict	cdot	0	2193	-tool -deadlock CdotWithContextD.tla
+TestJavaChainedCdots	verdict	cdot	0	2193	-tool -deadlock ChainedCdots.tla

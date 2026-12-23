@@ -703,7 +703,7 @@ func (v *DebuggerValue) ToString(sb *strings.Builder, offset int, swallow bool) 
 	return sb
 }
 func newDebuggerValue() *DebuggerValue {
-	v := &DebuggerValue{NewStringValue("?")}
+	v := &DebuggerValue{NewStringValueFromUnique(deferredUniqueString("?"))}
 	v.StringValue.owner = v
 	return v
 }

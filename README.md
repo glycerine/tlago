@@ -6,9 +6,12 @@ and bundled CommunityModules. Ordinary model checking runs without Java.
 
 **Alpha release.** Exhaustive checking, simulation, liveness, counterexample
 traces, checkpoint recovery, and distributed roles are implemented.
-**Full Java TLC parity has not been reached.** The
-[December 2026 comparison](tlc/PARITY.md) found four models with matching
-verdicts and state counts but different coverage reports. The
+**Go and Java TLC agreed on 284 of 284 model-checking verdicts** in the
+[single-worker comparison](tlc/PARITY.md#model-checking-verdicts).
+The corpus includes 194 successful searches and 90 violations. Run
+`taskset -c 0-7 python3 scripts/compare-tlc.py --verdicts` to reproduce it.
+Full Java TLC parity remains open. Four models still have different
+[coverage reports](tlc/PARITY.md#reproduce-the-differences). The
 [test inventory](tlc/TODO_TEST_PORT.md) records translations for 1,260 of
 1,269 Java test-method contexts. Long stress tests remain outside routine runs.
 Distributed roles use native Go protocols and require matching tlago builds.

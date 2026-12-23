@@ -19,6 +19,12 @@ type UniqueString struct {
 
 var internTable = NewInternTable(1024)
 
+// Package-level placeholders must not reserve token IDs before TLC reads
+// model values. Token resolves the name against the active intern table.
+func deferredUniqueString(s string) *UniqueString {
+	return &UniqueString{s: s, tok: -1, loc: -1, unregistered: true}
+}
+
 func UniqueStringInitialize() {
 	UniqueStringInitializeWithSource(nil)
 }
