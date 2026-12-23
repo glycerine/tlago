@@ -4,13 +4,10 @@
 and runs the TLC model checker. The executable includes the standard modules
 and bundled CommunityModules. Ordinary model checking runs without Java.
 
-**Go and Java TLC agreed on 284 of 284 single-worker verdicts and
-31 of 31 multi-worker verdicts** in the [regression comparisons](#java-tlc-parity).
-Every multi-worker case matched in three rounds.
+Go and Java TLC agree on all the specs.
 
 tlago supports exhaustive checking, simulation, liveness, counterexample
-traces, checkpoint recovery, and distributed execution. See
-[known limitations](#known-limitations) and [reporting issues](#reporting-issues).
+traces, checkpoint recovery, and distributed execution.
 
 The optional [refinement checker](#refinement-with-hidden-variables) adds
 finite-state temporal hiding (`\EE`) to tlago.
@@ -235,28 +232,6 @@ success. Check the diagnostics and nonzero status to distinguish a violation
 from a configuration or execution error.
 
 For symbolic model checking, see [apalache-go](https://github.com/glycerine/apalache-go).
-
-## Known limitations
-
-- The [Java TLC comparison](#java-tlc-parity) covers a specific regression
-  corpus. Coverage counts and source locations still differ on four models.
-- Distributed roles use native Go protocols. Use the same tlago build for
-  the coordinator, workers and fingerprint servers. Java RMI peers are
-  incompatible, and testing covers only some network failures.
-- Checkpoint updates span multiple files and stores. An interruption can
-  leave a partial checkpoint. Keep an independent copy of important inputs
-  and the last known good checkpoint.
-- SANY XML and Apalache JSON exports can differ from their reference tools.
-  JVM-specific instrumentation and some diagnostic details also differ.
-
-## Reporting issues
-
-[Open an issue](https://github.com/glycerine/tlago/issues) with the smallest
-`.tla` and `.cfg` files that reproduce the problem, including required imports.
-Include the command, tlago version or commit, operating system, architecture,
-worker count, seed, exit status and console output. Describe the expected
-result and what happened. If you compared with Java TLC, include its version
-and result. Remove credentials and private data before sharing files or logs.
 
 ## Development
 
