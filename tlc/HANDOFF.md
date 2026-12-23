@@ -52,6 +52,12 @@ individual operations, inherited invariant/recovery flushing stays sequential,
 and final checks use initialized reader counts and close preparation executors.
 See `PORT_PROGRESS.md` for the review and validation.
 
+Distributed checkpointing resumes workers before queue commit. Protect
+`lastLoPool` with the queue mutex and delete pool files outside it.
+Use `DiskFPSet.mu` for reader replacement and close. A lost RPC reply
+can leave cleanup unsynchronized with a flush, and a failed checkpoint
+can retain the table locks.
+
 Outside the oracle suite, tests longer than 10 seconds are
 forbidden. Preserve their bodies and use `t.Skip("test is too slow")`.
 The routine `tlc` suite must finish under two minutes. This overrides all older

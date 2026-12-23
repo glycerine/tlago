@@ -2,6 +2,22 @@
 
 ## December 22, 2026
 
+### Distributed checkpoint races
+
+Reproduced all 13 warnings in `tlc/log.race` with the two affected tests.
+Both disk queues now read the pool range and publish the new cleanup
+cursor under their mutex. File deletion still runs while workers can
+dequeue, and a failed deletion leaves the cursor unchanged.
+`DiskFPSet` now serializes reader replacement, including validation of
+the merged file, with reader growth and close.
+
+On CPUs 0–7, `TestDistributedCheckpointWaitsForAssignedBlock` and
+`TestFingerprintRPCCompletedBeginReplyLoss` passed ten times under
+`-race` in 2.111 seconds. Three runs of those tests with eight related
+checkpoint, recovery and close tests passed under `-race` in 2.392 seconds.
+The guarded `tlc` suite passed without `-race` in 43.359 seconds with
+17,892 passes and 15 skips.
+
 ### Fairness under temporal hiding
 
 Implemented the [fairness specification](FAIRNESS.md) for conjunctions

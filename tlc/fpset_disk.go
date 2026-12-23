@@ -46,6 +46,8 @@ func InitializeHeapBasedDiskFPSetStatics() {
 
 type DiskFPSet struct {
 	fpSetLifecycle
+	// Serialize reader growth, replacement and close independently of the
+	// table locks, which a failed checkpoint can retain.
 	mu     sync.Mutex
 	poolMu sync.Mutex
 	// A source array reference is read atomically. Publish the native slice
@@ -538,6 +540,8 @@ func (s *DiskFPSet) Close() {
 	if s.diskFPSetMXWrapper != nil {
 		s.diskFPSetMXWrapper.Unregister()
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	// Source close releases each reader but retains its slot. Clearing these
 	// arrays would let a later lookup open a fresh reader against closed storage.
 	for _, readers := range [][]*BufferedRandomAccessFile{s.braf, s.brafPool} {
@@ -1176,6 +1180,10 @@ func (s *DiskFPSet) prepareLSBTable() {
 // mergeNewEntries follows DiskFPSet.Flusher's buffered, streaming merge.
 // The caller holds the table write barrier throughout reader replacement.
 func (s *DiskFPSet) mergeNewEntries() error {
+	// A lost checkpoint reply can trigger Close while the server is still
+	// using the readers. Protect the merge through the final file check.
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	readerCnt, poolCnt := len(s.braf), len(s.brafPool)
 	for _, reader := range s.braf {
 		if err := reader.Seek(0); err != nil {
@@ -1562,8 +1570,10 @@ func (s *DiskFPSet) closeBRAFReaders() error {
 }
 
 func (s *DiskFPSet) reopenBRAFReaders() error {
-	// Recovery holds the table write lock. Retain each source slot until its
-	// replacement opens successfully, including partial mutation on failure.
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	// Retain each slot until its replacement opens successfully. On failure
+	// publish any readers already replaced before releasing mu.
 	defer s.publishBRAFReaders()
 	for _, readers := range [][]*BufferedRandomAccessFile{s.braf, s.brafPool} {
 		for i, old := range readers {

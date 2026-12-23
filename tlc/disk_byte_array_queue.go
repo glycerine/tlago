@@ -368,13 +368,20 @@ func (q *DiskByteArrayQueue) BeginChkpt() error {
 
 func (q *DiskByteArrayQueue) CommitChkpt() error {
 	q.requireDiskByteArrayQueue()
-	for i := q.lastLoPool; i < q.newLastLoPool; i++ {
+	// Workers resume before commit and read lastLoPool under q.mu.
+	// Keep pool deletion outside the lock and publish only after success.
+	q.mu.Lock()
+	start, target := q.lastLoPool, q.newLastLoPool
+	q.mu.Unlock()
+	for i := start; i < target; i++ {
 		oldPool := q.poolName(i)
 		if err := os.Remove(oldPool); err != nil {
 			return NewIOException(fmt.Sprintf("DiskStateQueue.commitChkpt: cannot delete %s", oldPool))
 		}
 	}
-	q.lastLoPool = q.newLastLoPool
+	q.mu.Lock()
+	q.lastLoPool = target
+	q.mu.Unlock()
 	oldName := q.queuePath("queue.chkpt")
 	newName := q.queuePath("queue.tmp")
 	if _, err := os.Stat(oldName); err == nil {
