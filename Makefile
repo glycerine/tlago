@@ -24,10 +24,10 @@ dist:
 	python3 scripts/package.py
 
 help:
-	@echo 'make build  Build bin/tlago'
+	@echo 'make build  Install tlago with go install'
 	@echo 'make test   Run TLC tests with per-test and package time limits'
 	@echo 'make vet    Check Go code, retaining Java method signatures'
-	@echo 'make dist   Build a native alpha archive and SHA-256 checksum in dist/'
+	@echo 'make dist   Build a native release archive and SHA-256 checksum in dist/'
 
 long:
 	@echo 'Long tests are disabled: tests over 10 seconds must remain skipped.'

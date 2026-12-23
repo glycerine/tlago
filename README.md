@@ -4,18 +4,13 @@
 and runs the TLC model checker. The executable includes the standard modules
 and bundled CommunityModules. Ordinary model checking runs without Java.
 
-**Alpha release.** Exhaustive checking, simulation, liveness, counterexample
-traces, checkpoint recovery, and distributed roles are implemented.
-**Go and Java TLC agreed on 284 of 284 model-checking verdicts** in the
-[single-worker comparison](tlc/PARITY.md#model-checking-verdicts).
-The corpus includes 194 successful searches and 90 violations. Run
-`taskset -c 0-7 python3 scripts/compare-tlc.py --verdicts` to reproduce it.
-Full Java TLC parity remains open. Four models still have different
-[coverage reports](tlc/PARITY.md#reproduce-the-differences). The
-[test inventory](tlc/TODO_TEST_PORT.md) records translations for 1,260 of
-1,269 Java test-method contexts. Long stress tests remain outside routine runs.
-Distributed roles use native Go protocols and require matching tlago builds.
-See [ALPHA.md](ALPHA.md) for limitations and how to report discrepancies.
+**Model-checking verdict parity with Java TLC** was achieved on the
+[single-worker regression corpus](#java-tlc-parity). All **284 of 284**
+verdicts matched, including 194 successful searches and 90 violations.
+
+tlago supports exhaustive checking, simulation, liveness, counterexample
+traces, checkpoint recovery, and distributed execution. See
+[known limitations](#known-limitations) and [reporting issues](#reporting-issues).
 
 The optional [refinement checker](#refinement-with-hidden-variables) adds
 finite-state temporal hiding (`\EE`) to tlago.
@@ -43,6 +38,45 @@ when the counter reaches 3.
 directory is on your `PATH`. In an unpacked release archive use `./tlago`
 (`tlago.exe` on Windows). Run in a writable directory because TLC creates
 metadata and can write trace-exploration files near the model.
+
+To try your own model, start with a small one whose result you know. Run
+`tlago check Spec.tla` to check the module, then `tlago Spec.tla` to run TLC
+with `Spec.cfg`. When comparing with Java TLC, use the same configuration,
+worker count and seed. Compare the verdict, state counts and counterexample.
+
+## Java TLC parity
+
+On December 22, 2026, two independent runs of the
+[377-case comparison](tlc/test_vectors/verdicts.tsv) produced byte-identical
+reports. The checker compares exit status, which properties failed, and
+any additional postcondition failures. This catches disagreements that
+an exit-code comparison alone would miss.
+
+| Measurement | Go and Java TLC agreed |
+| --- | ---: |
+| Successful searches with distinct states and an empty queue | 194 / 194 |
+| Violations, including safety, liveness and deadlock | 90 / 90 |
+| **Model-checking verdicts** | **284 / 284** |
+| Additional cases outside the verdict count | 93 / 93 |
+| Generated, distinct and queued state counts where both reported them | 331 / 331 |
+
+The 93 additional cases include 32 zero-state successes, one explicit early
+stop and 60 errors. State counts are a separate measurement across the same
+cases.
+
+The [verdict audit](tlc/PARITY.md#model-checking-verdicts) covers local,
+single-worker breadth-first search. Simulation, depth-first search,
+multi-worker and distributed runs, and the Go-only `\EE` extension are
+outside this comparison. Full Java TLC parity remains open. Four models
+still produce different [coverage reports](tlc/PARITY.md#reproduce-the-differences).
+
+To reproduce the comparison on Linux, run this command from the repository
+root with Go, Java 21 and Python 3.9 or newer installed. It uses the bundled
+Java TLC revision `8f4bc8b` and writes `.cache/tlc-verdicts.jsonl`.
+
+```sh
+taskset -c 0-7 python3 scripts/compare-tlc.py --verdicts
+```
 
 ## Refinement with hidden variables
 
@@ -194,7 +228,32 @@ from a configuration or execution error.
 
 For symbolic model checking, see [apalache-go](https://github.com/glycerine/apalache-go).
 
+## Known limitations
+
+- The [Java TLC comparison](#java-tlc-parity) covers a specific regression
+  corpus. Coverage counts and source locations still differ on four models.
+- Distributed roles use native Go protocols. Use the same tlago build for
+  the coordinator, workers and fingerprint servers. Java RMI peers are
+  incompatible, and testing covers only some network failures.
+- Checkpoint updates span multiple files and stores. An interruption can
+  leave a partial checkpoint. Keep an independent copy of important inputs
+  and the last known good checkpoint.
+- SANY XML and Apalache JSON exports can differ from their reference tools.
+  JVM-specific instrumentation and some diagnostic details also differ.
+
+## Reporting issues
+
+[Open an issue](https://github.com/glycerine/tlago/issues) with the smallest
+`.tla` and `.cfg` files that reproduce the problem, including required imports.
+Include the command, tlago version or commit, operating system, architecture,
+worker count, seed, exit status and console output. Describe the expected
+result and what happened. If you compared with Java TLC, include its version
+and result. Remove credentials and private data before sharing files or logs.
+
 ## Development
+
+The [test inventory](tlc/TODO_TEST_PORT.md) records translations for 1,260 of
+1,269 Java test-method contexts. Long stress tests remain outside routine runs.
 
 `make test` runs the guarded `tlc` package suite. The end-to-end refinement
 tests live in the root package. Both test commands use Python 3.
@@ -232,8 +291,17 @@ routine tests. Allow up to 24 hours per case by disabling Go's package timer.
 taskset -c 0-7 go test -tags=ee_oracle -p=1 -count=1 -timeout=0 -v . -run '^TestEEOracle'
 ```
 
-`make dist` uses Python 3 to package the binary, examples, and
+### Preparing a release archive
+
+Run `make test` and `make vet`, then `make dist`. The last command builds a
+native binary and packages it with the examples, README, license and
 [third-party notices](THIRD_PARTY_NOTICES.md) in `dist/`.
+
+From `dist/`, verify the checksum with `sha256sum -c FILE.sha256` on Linux
+or `shasum -a 256 -c FILE.sha256` on macOS. Replace `FILE.sha256` with the
+generated checksum filename. Unpack the archive outside the checkout on
+the target system and repeat the [counter checks](#get-started) using the
+bundled executable. Preserve the licenses and notices when redistributing.
 
 ## License
 

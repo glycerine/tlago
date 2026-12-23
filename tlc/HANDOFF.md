@@ -41,13 +41,11 @@ supplied verdicts and 15 additional Lamport and Merz refinements. Use
 `-tags=ee_oracle` and `-timeout=0` with the documented command. The user
 allows up to 24 hours per case for these larger checks.
 
-Alpha preparation: `make build`, `make test`, `make vet`, and `make dist` now
-provide the local build, guarded test, static-check, and native archive paths.
-The alpha guide is `ALPHA.md`. A fresh-directory Linux amd64 bundle smoke check
-covers success, invariant violation, default config discovery, sibling imports,
-and relative paths with spaces. The CLI now normalizes qualified relative model
-paths through its existing absolute-path resolver. No dedicated version command
-or bug-report versioning was added. See the progress log for validation receipts.
+The [release instructions](../README.md#preparing-a-release-archive) cover
+`make test`, `make vet`, `make dist` and archive verification. The bundled
+README includes known limitations and instructions for reporting issues.
+Check the unpacked binary outside the checkout for default config discovery,
+invariant violations, sibling imports and relative paths with spaces.
 
 Off-heap flusher lifecycle now follows upstream issue #1470 commits
 `4c83d5e63`, `8c9533d44`, and `210df3af8`: concurrent flushers belong to

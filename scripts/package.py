@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a standalone alpha archive with examples and third-party notices."""
+"""Build a standalone release archive with examples and third-party notices."""
 import argparse
 import hashlib
 import json
@@ -38,7 +38,7 @@ def main():
         binary = stage / ("tlago.exe" if target["GOOS"] == "windows" else "tlago")
         subprocess.run(go_command + ["build", "-p=8", "-trimpath", "-o", str(binary), "./cmd/tlago"],
                        env=env, check=True)
-        for document in ("README.md", "ALPHA.md", "LICENSE", "THIRD_PARTY_NOTICES.md"):
+        for document in ("README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"):
             shutil.copy2(document, stage / document)
         for example, files in (
             ("counter", ("Counter.tla", "Counter.cfg", "CounterViolation.cfg")),
