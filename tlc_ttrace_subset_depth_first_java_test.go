@@ -9,6 +9,8 @@ import (
 
 // Original BugzillaBug279Test_TTraceTest.testSpec and its deadlock/no-DOT overrides.
 func TestJavaBugzillaBug279TTrace(t *testing.T) {
+	skipSlowTest(t)
+
 	generated := filepath.Join(t.TempDir(), "BugzillaBug279TestTTrace.tla")
 	if !t.Run("original", func(t *testing.T) { runJavaBugzillaBug279(t, "-teSpecOutDir", generated) }) {
 		return

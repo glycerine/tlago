@@ -1,9 +1,11 @@
 package tlago
 
 import (
-	"github.com/glycerine/tlago/tlc"
+	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/glycerine/tlago/tlc"
 )
 
 // Original Github858Test.testSpec and all simulation/dump settings.
@@ -15,10 +17,15 @@ func TestJavaGithub858(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("CLASSPATH", modules)
-	output := t.TempDir()
+	// The Java runner uses its existing states directory. Our model
+	// helper places metadata elsewhere, so create the dump directory here.
+	output := filepath.Join(t.TempDir(), "states")
+	if err := os.Mkdir(output, 0700); err != nil {
+		t.Fatal(err)
+	}
 	r := runJavaTLCModelTestWithRoot(t, "EWD998", "EWD998", false, true, false, 1,
 		"-dumpTrace", "json", filepath.Join(output, "Github858Test.json"),
-		"-config", "Github858.cfg", "-simulate", "-dumptrace", "tlcaction", filepath.Join(output, "states", "Github858Test.tla"))
+		"-config", "Github858.cfg", "-simulate", "-dumptrace", "tlcaction", filepath.Join(output, "Github858Test.tla"))
 	if r.ExitStatus != tlc.ExitStatusViolationSafety {
 		t.Fatalf("exit=%d, want VIOLATION_SAFETY; messages=%v", r.ExitStatus, r.Messages)
 	}

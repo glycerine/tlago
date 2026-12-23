@@ -7,8 +7,10 @@ The optional `-refinement` flag checks finite-state safety refinement with
 explains the supported properties, theorem selection, and restrictions.
 The implementation and unit tests are in `refinement.go` and
 `refinement_test.go`. The root package tests the CLI and the example in
-`examples/refinement`. This is a tlago extension. Full Java TLC parity
-remains unverified.
+`examples/refinement`. This is a tlago extension. The [Java TLC comparison](PARITY.md)
+found reproducible coverage differences. Run
+`taskset -c 0-7 python3 scripts/compare-tlc.py` to see the outstanding diffs.
+Keep same-named trace constants bound to their own module declarations.
 
 The [Lean 4 proof](lean_proof/README.md) covers the finite-state refinement
 algorithm and lists the assumptions on TLC. Run

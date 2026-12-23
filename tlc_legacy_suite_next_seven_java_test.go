@@ -124,6 +124,8 @@ func TestJavaLegacySuiteTest32(t *testing.T) {
 
 // Original Test33: whole inherited SuiteTestCase.testSpec and constructor.
 func TestJavaLegacySuiteTest33(t *testing.T) {
+	skipSlowTest(t)
+
 	t.Setenv("tlc2.tool.ModelChecker.vetoCleanup", "true")
 	r := runJavaTLCModelTestWithRoot(t, "LegacySuiteTest33", "test33", true, true, true, 1, "-dumpTrace", "json", filepath.Join(t.TempDir(), "Test33.json"))
 	retainJavaCodePlexGraphs(t)

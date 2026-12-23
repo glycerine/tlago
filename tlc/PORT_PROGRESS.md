@@ -77,6 +77,26 @@ and cache hits. The guarded `^TestRefinement` root run passed 48 tests in
 in 46.802 seconds. The tagged `go vet -stdmethods=false` check passed.
 All checks ran on CPUs 0–7.
 
+Compared the port with Java TLC at `8f4bc8b`. The [audit](PARITY.md)
+records successful Java runs covering 533 contexts, the four failures
+reproduced by both implementations, and four single-worker coverage
+discrepancies. Full parity remains open. `scripts/compare-tlc.py` exits 1
+on the coverage differences and reports a match for `Github858` after
+correcting runtime constant ownership and IOUtils field tokens. The Go
+translation now creates the trace directory provided by the Java harness.
+A focused rerun confirmed both requested trace outputs.
+
+On CPUs 0–7 the final guarded `tlc` run passed 17,892 tests with 15 skips in
+43.409 seconds. The root TLC selection had 590 top-level passes, 94 skips
+and three interrupted cases. `TestJavaLegacySuiteTest33` and
+`TestJavaBugzillaBug279TTrace` reached the guard in the initial run and
+now retain their full bodies behind `skipSlowTest`. The three standalone
+`RandomSubset` checks passed initially in 8.25–8.28 seconds and reached
+the 9.5-second cutoff in the final batches. Their trace-recheck variants
+passed the same original checks in 7.91–8.00 seconds, so the standalone
+cases remain enabled. The 48 focused refinement tests passed in 8.928
+seconds. The CLI build and `go vet -stdmethods=false ./...` passed.
+
 2026-10-08 SANY audit goal achieved; full normal workspace green:
 Full ./... run 53216 is terminal with status 0 and no failure events. Root
 passes in 1,552.199 seconds, TLC in 771.039 seconds, dedicated SANY in 2.419

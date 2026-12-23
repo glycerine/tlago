@@ -9,12 +9,6 @@ import (
 	"strings"
 )
 
-var ioUtilsExecNames = []*UniqueString{
-	UniqueStringOf("exitValue"),
-	UniqueStringOf("stdout"),
-	UniqueStringOf("stderr"),
-}
-
 var ioUtilsEnvSnapshot = ioUtilsBuildEnv()
 
 func IOUtilsIOSerialize(value Value, absolutePath *StringValue, compress *BoolValue) (result Value, err error) {
@@ -334,7 +328,10 @@ func ioUtilsFileOptionsFromEnums(enums []string) (ioUtilsFileOptions, error) {
 }
 
 func ioUtilsResult(exitValue int32, stdout string, stderr string) Value {
-	return NewRecordValue(ioUtilsExecNames, []Value{
+	// The intern table can change between runs. Record selection compares
+	// tokens, so resolve field names against the active table.
+	names := []*UniqueString{UniqueStringOf("exitValue"), UniqueStringOf("stdout"), UniqueStringOf("stderr")}
+	return NewRecordValue(names, []Value{
 		NewIntValue(exitValue),
 		NewStringValue(stdout),
 		NewStringValue(stderr),

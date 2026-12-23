@@ -207,23 +207,41 @@ func (p RuntimeParameters) ExtendeeModules() []string {
 
 func (p RuntimeParameters) StringConstants() []RuntimeStringConstant {
 	constants := make([]RuntimeStringConstant, 0, len(p.Constraints)+len(p.ActionConstraints)+len(p.PostConditions)+1)
+	p.ForEachStringConstant(func(_, name, value string) {
+		constants = append(constants, RuntimeStringConstant{Name: name, Value: value})
+	})
+	return constants
+}
+
+// ForEachStringConstant retains the module owning each constant in
+// ParameterizedSpecObj.processConstantDefns order. Different trace writers
+// can declare the same name with different output paths.
+func (p RuntimeParameters) ForEachStringConstant(visit func(module, name, value string)) {
+	emit := func(c runtimeParameterizedCarrier) {
+		if c.constantName != "" {
+			visit(c.module, c.constantName, c.fileName)
+		}
+		if c.constantsSet && c.constants == nil {
+			panic(NewNullPointerException())
+		}
+		for name, value := range c.constants {
+			if name != "" && name != c.constantName {
+				visit(c.module, name, value)
+			}
+		}
+	}
 	for _, constraint := range p.Constraints {
-		carrier := constraint.ownedCarrier()
-		constants = appendRuntimeStringConstants(constants, carrier.constantName, carrier.fileName, carrier.constants, carrier.constantsSet)
+		emit(constraint.ownedCarrier())
 	}
 	for _, constraint := range p.ActionConstraints {
-		carrier := constraint.ownedCarrier()
-		constants = appendRuntimeStringConstants(constants, carrier.constantName, carrier.fileName, carrier.constants, carrier.constantsSet)
+		emit(constraint.ownedCarrier())
 	}
 	for _, post := range p.PostConditions {
-		carrier := post.ownedCarrier()
-		constants = appendRuntimeStringConstants(constants, carrier.constantName, carrier.fileName, carrier.constants, carrier.constantsSet)
+		emit(post.ownedCarrier())
 	}
 	if p.View != nil {
-		carrier := p.View.ownedCarrier()
-		constants = appendRuntimeStringConstants(constants, carrier.constantName, carrier.fileName, carrier.constants, carrier.constantsSet)
+		emit(p.View.ownedCarrier())
 	}
-	return constants
 }
 
 func appendRuntimeModuleNames(modules []string, names ...string) []string {
@@ -243,25 +261,4 @@ func appendRuntimeModuleNames(modules []string, names ...string) []string {
 		}
 	}
 	return modules
-}
-
-func appendRuntimeStringConstant(constants []RuntimeStringConstant, name string, value string) []RuntimeStringConstant {
-	if name == "" {
-		return constants
-	}
-	return append(constants, RuntimeStringConstant{Name: name, Value: value})
-}
-
-func appendRuntimeStringConstants(constants []RuntimeStringConstant, legacyName string, legacyValue string, definitions map[string]string, definitionsProvided bool) []RuntimeStringConstant {
-	constants = appendRuntimeStringConstant(constants, legacyName, legacyValue)
-	if definitionsProvided && definitions == nil {
-		panic(NewNullPointerException())
-	}
-	for name, value := range definitions {
-		if name == legacyName {
-			continue
-		}
-		constants = appendRuntimeStringConstant(constants, name, value)
-	}
-	return constants
 }

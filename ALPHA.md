@@ -19,10 +19,10 @@ checks small as well; do not use the disabled stress tests as an alpha checklist
 
 ## Current limitations
 
-- This is an alpha port. The source inventory and broad historical test passes
-  do not establish complete Java TLC parity. Some original Java tests have
-  failing expectations or disabled setup, and remain explicitly reconciled
-  rather than credited as passing.
+- [Java TLC comparison](tlc/PARITY.md) found differences in coverage counts
+  and source locations. Four original tests fail their assertions in both
+  implementations and four have disabled setup in Java. They remain open
+  in the test inventory.
 - Large fingerprint stress workloads and other tests over ten seconds are
   skipped. They are not part of routine validation or an alpha acceptance claim.
 - Distributed execution uses native Go boundaries. Java RMI interoperability is

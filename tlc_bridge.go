@@ -966,31 +966,25 @@ func (b *tlcBridge) installModelTargets() {
 }
 
 func (b *tlcBridge) installRuntimeConstants() {
-	for _, constant := range b.runtime.StringConstants() {
-		b.defineRuntimeStringConstant(constant.Name, constant.Value)
-	}
-}
-
-func (b *tlcBridge) defineRuntimeStringConstant(name string, value string) {
-	if name == "" {
-		return
-	}
-	constant := tlc.NewStringValue(value)
-	b.defineName(name, constant)
-	// processSpec installs runtime strings on their actual module declarations
-	// before processConstantDefns reads declaration tool objects.
-	for _, module := range b.processor.ModuleTbl.GetModuleNodes() {
-		for _, declaration := range module.GetConstantDecls() {
-			if declaration.GetName() == tlc.UniqueStringOf(name) {
-				if declaration.SemanticBase != nil {
-					declaration.SetToolObjectAt(b.tool.ID, constant)
-				} else {
-					declaration.Data = constant
-				}
-				b.define(declaration, constant)
-			}
+	b.runtime.ForEachStringConstant(func(owner, name, value string) {
+		module := b.processor.ModuleTbl.GetModuleNode(tlc.UniqueStringOf(owner))
+		if module == nil {
+			panic(tlc.NewTLCRuntimeException(tlc.ECGeneral, "Could not find module: "+owner))
 		}
-	}
+		for _, declaration := range module.GetConstantDecls() {
+			if declaration.GetName() != tlc.UniqueStringOf(name) {
+				continue
+			}
+			constant := tlc.NewStringValue(value)
+			if declaration.SemanticBase != nil {
+				declaration.SetToolObjectAt(b.tool.ID, constant)
+			} else {
+				declaration.Data = constant
+			}
+			b.define(declaration, constant)
+			b.defineName(name, constant)
+		}
+	})
 }
 
 func (b *tlcBridge) parseDebuggerExpression(tool *tlc.Tool, root *tlc.ModuleNode, location tlc.SourceLocation, expression string) (*tlc.OpDefNode, error) {
@@ -1501,8 +1495,14 @@ func (b *tlcBridge) declarationSymbol(mod *Module, name string) *tlc.SymbolNode 
 	}
 	if extends(b.spec.Root, map[string]bool{}) {
 		symbol := b.symbol(name)
-		symbol.DeclarationName = tlc.UniqueStringOf(name)
-		return attach(symbol)
+		// Runtime modules added as extra extendees can declare the same
+		// constant independently. Keep separate tool objects for distinct
+		// declarations such as the two writers' _TLCTraceFile constants.
+		source, _ := tlcBridgeOwnedDeclaration(mod, name)
+		if source == nil || symbol.SemanticBase == nil || symbol.SemanticBase == source.SemanticNodeBase {
+			symbol.DeclarationName = tlc.UniqueStringOf(name)
+			return attach(symbol)
+		}
 	}
 	symbol := b.symbol(mod.Name + "!" + name)
 	symbol.DeclarationName = tlc.UniqueStringOf(name)
